@@ -10,6 +10,8 @@
 > **Binôme :** Membre 1 (NeRF & pixelNeRF) & Membre 2 (LRM / TripoSR)  
 > **Encadrement :** Architecture MLOps & Vision par Ordinateur
 
+> **État des preuves :** les notebooks contiennent les expériences et rendus. Les seuls scores numériques conservés sont ceux de NeRF/Nerfacto sur Lego; aucun benchmark quantitatif commun pixelNeRF/TripoSR n'est disponible. TripoSR est distinct du modèle LRM de Hong et al. La page web est une galerie, pas un serveur d'inférence.
+
 ---
 
 ## 1. Objectifs & Problématique Scientifique
@@ -20,7 +22,7 @@ L'objectif de ce projet est de retracer, d'implémenter et d'évaluer expérimen
 
 1. **NeRF (Mildenhall et al., ECCV 2020) :** Représentation continue implicite optimisée par descente de gradient sur une scène unique à partir d'un ensemble dense d'images multi-vues calibrées.
 2. **pixelNeRF (Yu et al., CVPR 2021) :** Première rupture vers la généralisation monoculaire via le conditionnement spatialisé d'un champ de radiance par un encodeur convolutif (CNN).
-3. **LRM / Large Reconstruction Model (Hong et al., 2023) :** Changement de paradigme avec l'avènement des modèles fondation ; passage à une architecture Transformer (Vision Transformer / DINO) prédisant des représentations 3D explicites structurées (*Triplane NeRF*) en moins d'une seconde à partir d'une seule image non calibrée (*in-the-wild*).
+3. **Modèles image-vers-3D (LRM et TripoSR) :** Modèles à grande échelle qui prédisent une représentation 3D depuis une image. Ce projet exécute TripoSR; il ne s'agit pas de l'implémentation LRM de Hong et al.
 
 ---
 
@@ -146,78 +148,40 @@ PROJET/
 | Caractéristique | NeRF (Mildenhall et al., 2020) | pixelNeRF (Yu et al., 2021) | LRM (Hong et al., 2023) |
 | :--- | :--- | :--- | :--- |
 | **Type d'Entrée** | 30 à 100+ images multi-vues | 1 image (ou 2-3 vues éparses) | **1 seule image quelconque** |
-| **Calibration Caméra requise** | **Obligatoire (COLMAP)** | Obligatoire lors de l'inférence | **Non requise (Prior implicite)** |
+| **Calibration Caméra requise** | Poses fournies par le dataset Blender dans l'expérience présente | Poses connues du dataset SRN; pas une photo arbitraire | Pas de pose caméra d'entrée pour TripoSR |
 | **Temps d'adaptation / Objet** | 15 min à plusieurs heures | **0 s (Généralisation directe)** | **0 s (Généralisation directe)** |
-| **Temps de génération 3D** | Long (par lancer de rayon) | Moyen (~quelques secondes) | **Ultra-rapide (< 1 seconde)** |
-| **Qualité des détails** | Photoréaliste (haute fréquence) | Moyenne (flou hors catégories) | Très élevée (texture + géométrie) |
-| **Cohérence des faces cachées** | Parfaite (scène observée) | Limitée (hallucination faible) | Excellente (prior appris sur 1M+ 3D) |
+| **Temps de génération 3D** | Dépend des itérations; voir le notebook | Non mesuré de façon reproductible ici | Dépend du matériel et du chargement; à mesurer |
+| **Qualité des détails** | Mesures image disponibles sur l'évaluation Nerfstudio | Rendu visuel présent; pas de score commun | Maillage et rendu présents; pas de score géométrique |
+| **Cohérence des faces cachées** | Contraint par les vues d'entraînement | Dépend du prior appris et des vues sources | Inférée par le modèle; non évaluée par vérité terrain ici |
 
 ---
 
 ## 6. Répartition Opérationnelle des Rôles
 
-### Membre 1 : Socle Fondamental & Modélisation Conditionnée
+### Membre 1 : NeRF et pixelNeRF
 * **Missions :**
-  1. Mise en place du pipeline NeRF via Nerfstudio (Nerfacto / Instant-NGP).
-  2. Acquisition de scènes réelles et calcul des trajectoires caméras via COLMAP.
-  3. Déploiement et évaluation de pixelNeRF avec poids pré-entraînés ShapeNet.
-  4. Génération des rendus synthétisés sur le jeu de test commun.
-* **Feuille de route détaillée :** [`feuilles_de_route/feuille_de_route_membre_1_nerf_pixelnerf.md`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/feuilles_de_route/feuille_de_route_membre_1_nerf_pixelnerf.md)
+  1. Entraînement Nerfacto sur le dataset synthétique Lego avec Nerfstudio.
+  2. Inférence pixelNeRF avec poids pré-entraînés sur une scène SRN Chairs et ses poses caméra connues.
+  3. Conservation des rendus et des métriques Nerfstudio disponibles.
+* **Feuille de route détaillée :** [`docs/roadmaps/feuille_de_route_membre_1_nerf_pixelnerf.md`](docs/roadmaps/feuille_de_route_membre_1_nerf_pixelnerf.md)
 
-### Membre 2 : Modèles Fondation 3D & State-of-the-Art
+### Membre 2 : TripoSR
 * **Missions :**
-  1. Implémentation du pipeline LRM moderne via OpenLRM / TripoSR.
-  2. Mise en place du pré-traitement automatisé (détourage d'arrière-plan via `rembg`, centrage et normalisation).
-  3. Inférence instantanée *in-the-wild* et extraction de maillages surfaciques (`.obj`, `.glb`).
-  4. Analyse architecturale du couplage Transformer DINO $\rightarrow$ Triplane.
-* **Feuille de route détaillée :** [`feuilles_de_route/feuille_de_route_membre_2_lrm.md`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/feuilles_de_route/feuille_de_route_membre_2_lrm.md)
+  1. Démonstration image-vers-3D avec le modèle TripoSR.
+  2. Prétraitement facultatif et export d'un rendu vidéo et d'un maillage.
+  3. Analyse de la représentation triplane. Le modèle LRM de Hong et al. est étudié comme référence, mais n'est pas exécuté dans ce dépôt.
+* **Feuille de route détaillée :** [`docs/roadmaps/feuille_de_route_membre_2_lrm.md`](docs/roadmaps/feuille_de_route_membre_2_lrm.md)
 
 ### Tâches Communes
-* Définition des 3 à 5 objets/scènes de test étalons.
-* Exécution du script de benchmark automatisé (`src/common/metrics.py`) : PSNR, SSIM, LPIPS.
+* Préparation future d'objets et de vues cibles communs; aucun jeu apparié n'est actuellement inclus.
+* Utilisation de `src/common/metrics.py` pour calculer PSNR, SSIM et LPIPS une fois les paires disponibles.
 * Rédaction conjointe du rapport d'ingénierie et préparation de la soutenance.
 
 ---
 
 ## 7. Guide de Démarrage Rapide
 
-### 1. Cloner le projet et préparer l'environnement
-```bash
-# Cloner le dépôt
-git clone <url-du-depot-etudiant>
-cd PROJET
-
-# Créer l'environnement Conda recommandé
-conda create -n vision3d python=3.10 -y
-conda activate vision3d
-
-# Installer PyTorch avec support CUDA (adapter selon votre version CUDA)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
-
-# Installer les dépendances communes
-pip install -r requirements.txt
-```
-
-### 2. Branche NeRF (Membre 1)
-```bash
-# Traitement des données vidéo avec COLMAP
-ns-process-data video --data data/raw/mon_objet.mp4 --output-dir data/processed/colmap_scenes/mon_objet
-
-# Entraînement Nerfacto
-ns-train nerfacto --data data/processed/colmap_scenes/mon_objet
-```
-
-### 3. Branche LRM / TripoSR (Membre 2)
-```bash
-# Prétraitement et génération 3D instantanée
-python src/member2_lrm/scripts/preprocess_image.py --input data/raw/mon_image.jpg --output data/processed/masked_single_images/mon_image.png
-python src/member2_lrm/scripts/run_lrm_inference.py --image data/processed/masked_single_images/mon_image.png --output-dir outputs/lrm_renders/
-```
-
-### 4. Calcul du Benchmark Commun
-```bash
-python src/common/metrics.py --ground_truth data/benchmark_samples/gt/ --predictions outputs/
-```
+Les instructions reproductibles pour les notebooks, les scripts d'inférence, le calcul des métriques et la galerie sont dans le [guide d'exécution](docs/EXECUTION.md). Chaque modèle doit utiliser son propre environnement logiciel; le dépôt ne fournit pas de `requirements.txt` commun.
 
 ---
 
@@ -225,6 +189,6 @@ python src/common/metrics.py --ground_truth data/benchmark_samples/gt/ --predict
 
 1. **NeRF :** Mildenhall, B., Srinivasan, P. P., Tancik, M., Barron, J. T., Ramamoorthi, R., & Ng, R. (2020). *NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis*. ECCV 2020.
 2. **pixelNeRF :** Yu, A., Ye, V., Tancik, M., & Kanazawa, A. (2021). *pixelNeRF: Neural Radiance Fields from One or Few Images*. CVPR 2021.
-3. **LRM :** Hong, Y., Liang, H., Yang, B., et al. (2023). *LRM: Large Reconstruction Model for Single Image to 3D*. arXiv:2311.04400.
+3. **LRM :** Hong, Y., Liang, H., Yang, B., et al. (2023). *LRM: Large Reconstruction Model for Single Image to 3D*. arXiv:2311.04400. (Référence théorique; modèle non exécuté dans ce projet.)
 4. **Instant-NGP :** Müller, T., Evans, A., Schied, C., & Keller, A. (2022). *Instant Neural Graphics Primitives with a Multiresolution Hash Encoding*. ACM Transactions on Graphics (TOG).
 5. **TripoSR :** Tochilkin, D., Pankratz, D., Gao, Z., et al. (2024). *TripoSR: Fast 3D Object Reconstruction from a Single Image*. Stability AI & VAST AI.

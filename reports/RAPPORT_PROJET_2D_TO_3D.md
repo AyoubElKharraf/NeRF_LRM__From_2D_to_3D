@@ -14,7 +14,7 @@ Le passage d'une ou plusieurs projections 2D (images RGB) à une représentation
 Ce projet explore et compare expérimentalement la rupture technologique majeure intervenue entre 2020 et 2024 dans le domaine de la **synthèse de nouvelles vues (*Novel View Synthesis - NVS*)** et de la **reconstruction 3D monoculaire** :
 1. **NeRF (Mildenhall et al., ECCV 2020) :** Représentation implicite continue optimisée par descente de gradient sur une scène unique (*per-scene optimization*).
 2. **pixelNeRF (Yu et al., CVPR 2021) :** Généralisation *few-view / single-view* grâce au conditionnement spatial d'un champ de radiance par un encodeur convolutif (ResNet).
-3. **LRM (Hong et al., 2023 / TripoSR) :** Modèle fondation basé sur des Vision Transformers (DINO) générant un *Triplane NeRF* et un maillage 3D explicite en moins d'une seconde.
+3. **Modèles image-vers-3D (LRM et TripoSR) :** Famille récente de modèles à grande échelle qui prédit une représentation 3D à partir d'une image. LRM (Hong et al., 2023) et TripoSR sont des modèles distincts; l'expérience de ce projet utilise TripoSR.
 
 ---
 
@@ -38,13 +38,13 @@ $$\hat{C}(\mathbf{r}) = \sum_{i=1}^{N} T_i \big(1 - \exp(-\sigma_i \delta_i)\big
 où $T_i$ désigne la transmittance accumulée (visibilité du rayon jusqu'au point $i$).
 
 ### 2.2. Protocole Expérimental & Résultats
-- **Implémentation :** Framework Nerfstudio (`nerfacto`).
+- **Implémentation :** Framework Nerfstudio (`nerfacto`). Il s'agit de l'implémentation Nerfacto entraînée sur Lego, et non d'une reproduction exacte du NeRF original.
 - **Dataset :** Dataset synthétique officiel *Lego* (Blender).
 - **Entraînement :** Entraînement complet *from scratch* mené jusqu'à **30 000 itérations** sur GPU NVIDIA Tesla T4.
 - **Rendus générés :**
   - Trajectoire orbitale à 5 000 itérations : `lego_5000_spiral.mp4` (ébauche géométrique visible, bords flous).
   - Checkpoint final : `step-000029999.ckpt` (242 Mo).
-- **Métriques Officielles d'Évaluation :**
+- **Métriques de l'évaluation Nerfstudio enregistrée** (ce ne sont pas des scores comparatifs inter-modèles) :
   - **PSNR :** `17.76 dB` ($\pm 3.14$)
   - **SSIM :** `0.7695` ($\pm 0.049$)
   - **LPIPS :** `0.1298` (distance perceptive basse, fidélité structurelle élevée)
@@ -69,18 +69,18 @@ Alors que NeRF classique nécessite des dizaines de vues et des heures d'apprent
 
 ### 3.2. Expérimentation & Inférence Monoculaire
 - **Méthodologie :** Inférence directe avec les poids officiels pré-entraînés sur le dataset **ShapeNet SRN Chairs** (`srn_chair`).
-- **Entrée :** 1 seule vue 2D non calibrée (`-P '64'`).
+- **Entrée :** une vue source (`-P '64'`) d'une scène SRN dont les poses caméra sont connues. L'évaluateur ne prend pas une image arbitraire sans pose.
 - **Résultat généré :** Vidéo de rotation 360° `pixelnerf_chair_1view.mp4`.
 - **Analyse critique des résultats :**
-  - **Forces :** Inférence quasi instantanée sans aucun réentraînement par scène ; reconstruction fidèle de la silhouette globale et de l'assise.
+  - **Forces :** Inférence directe sans réentraînement par scène; le rendu permet d'observer la silhouette prédite depuis une vue source.
   - **Limites :** Résolution native limitée ($128 \times 128$) propre au benchmark SRN ; présence de flou sur les faces masquées non visibles par la vue d'entrée (effet d'hallucination géométrique statistique).
 
 ---
 
-## 4. Modèle 3 : LRM / TripoSR (Hong et al., 2023) — *Volet Samir*
+## 4. Modèle 3 : TripoSR — *Volet Samir*
 
-### 4.1. Changement de Paradigme : Les Modèles Fondation 3D
-Après les limites de généralisation de NeRF et les résolutions restreintes de pixelNeRF, **LRM (Large Reconstruction Model)** marque l'entrée de la vision 3D dans l'ère des modèles fondation basés sur les **Transformers**.
+### 4.1. Reconstruction image-vers-3D
+TripoSR est un modèle image-vers-3D publié par Stability AI et VAST. Il partage avec LRM l'approche des représentations triplanes, mais ce n'est pas le modèle LRM de Hong et al.
 
 1. **Pipeline de Prétraitement Robuste :**
    - Utilisation de la bibliothèque `rembg` (modèle Bria-RMBG 2.0 ONNX) pour la segmentation et le détourage automatique de l'arrière-plan avec masque alpha.
@@ -88,40 +88,42 @@ Après les limites de généralisation de NeRF et les résolutions restreintes d
 2. **Architecture DINO + Image-to-Triplane :**
    - Encodeur **Vision Transformer (DINO ViT)** extrayant des représentations sémantiques riches de l'image 2D.
    - Décodeur Transformer prédisant directement les 3 plans orthogonaux du **Triplane NeRF** ($XY, XZ, YZ$).
-3. **Inférence Instantanée & Double Représentation :**
-   - Synthèse de nouvelles vues par projection sur le Triplane NeRF en moins d'une seconde.
+3. **Inférence et double représentation :**
+   - Synthèse de nouvelles vues par rendu de la représentation prédite. Le temps dépend du matériel, du chargement des poids et du protocole; le dépôt ne contient pas de mesure isolant ces facteurs.
    - Extraction directe d'un **maillage 3D explicite (.obj)** via l'algorithme des Marching Cubes (`torchmcubes`) à une résolution de $256^3$.
 
 ### 4.2. Protocole Expérimental & Résultats de Samir
 - **Implémentation :** TripoSR (`VAST-AI-Research/TripoSR` / `stabilityai/TripoSR`).
 - **Données d'entraînement sous-jacentes :** Modèle fondation pré-entraîné sur Objaverse (millions d'objets 3D).
-- **Notebook associé :** [`notebooks/03_lrm_triposr_inference.ipynb`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/notebooks/03_lrm_triposr_inference.ipynb).
+- **Notebook associé :** [`notebooks/03_lrm_triposr_inference.ipynb`](../notebooks/03_lrm_triposr_inference.ipynb).
 - **Rendus générés :**
-  - Vidéo 3D orbitale fluide (30 vues, 30 fps) : [`results_renders/lrm_triposr_render.mp4`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/results_renders/lrm_triposr_render.mp4).
+  - Vidéo d'exemple (30 vues, 30 fps) : [`results_renders/lrm_triposr_render.mp4`](../results_renders/lrm_triposr_render.mp4).
   - Extraction maillage : fichier mesh 3D `.obj` structuré.
-- **Performances constatées :** Inférence en **~0.6 seconde** sur GPU T4, absence totale d'artefacts de flou sur les faces masquées grâce aux priors géométriques massifs du Transformer.
+- **État des résultats :** Le notebook contient une exécution TripoSR exportant une vidéo et un maillage. La durée d'environ 0,6 seconde indiquée dans les notes n'est pas accompagnée d'un protocole de chronométrage vérifiable; elle n'est pas retenue comme mesure comparative. Les faces non observées sont des prédictions du modèle et peuvent comporter des erreurs géométriques.
 
 ---
 
 ## 5. Synthèse Comparative du Benchmark
 
-| Propriété / Métrique | 1. NeRF (Mildenhall 2020) | 2. pixelNeRF (Yu 2021) | 3. LRM / TripoSR (Hong 2023) |
+| Propriété / Métrique | 1. Nerfacto (Nerfstudio) | 2. pixelNeRF (Yu 2021) | 3. TripoSR (2024) |
 | :--- | :--- | :--- | :--- |
-| **Auteurs & Date** | Mildenhall et al. (ECCV 2020) | Yu et al. (CVPR 2021) | Hong et al. / Stability AI (2023-2024) |
-| **Paradigme d'apprentissage** | Optimisation continue par scène (*overfitting*) | Modèle conditionné spatialement (CNN) | Modèle fondation Transformer (ViT + Triplane) |
-| **Backbone IA** | MLP profond (Positional Encoding) | ResNet-34 (CNN) + MLP | Vision Transformer (DINO) + Triplane |
-| **Nombre de vues requises** | ~100 images denses | **1 seule image (monoculaire)** | **1 seule image (monoculaire)** |
-| **Calibration caméra requise** | Oui (COLMAP SfM obligatoire) | Poses relatives d'entraînement | **Non (Totalement in-the-wild)** |
-| **Temps de reconstruction** | ~15 minutes d'entraînement GPU | ~3 minutes (volume rendering) | **~0.6 seconde (Inférence directe)** |
-| **Résolution native** | $800 \times 800$ | $128 \times 128$ (SRN) | Haute résolution ($512^2$) / Mesh $256^3$ |
+| **Auteurs & Date** | Nerfacto (Nerfstudio; inspiré de NeRF) | Yu et al. (CVPR 2021) | Tochilkin et al. (2024) |
+| **Paradigme d'apprentissage** | Optimisation continue par scène | Modèle conditionné spatialement (CNN) | Modèle pré-entraîné image-vers-3D |
+| **Backbone IA** | Architecture Nerfacto | ResNet + MLP conditionné | Encodeur image + décodeur Transformer et représentation triplane |
+| **Nombre de vues requises** | Images multi-vues calibrées | Une vue source SRN pour cette démonstration | Une image RGB |
+| **Calibration caméra requise** | Poses fournies par le dataset Blender dans cette expérience; COLMAP n'a pas été utilisé | Poses de caméra fournies par SRN; entrée non calibrée arbitraire non prise en charge par l'évaluateur officiel | Pas de pose caméra d'entrée pour TripoSR |
+| **Temps de reconstruction** | Environ 15 min selon le journal de projet; matériel et méthode de chronométrage à documenter | Non mesuré de façon reproductible dans le dépôt | Durée dépendante du matériel; à mesurer avec chargement et prétraitement séparés |
+| **Résolution native** | Jusqu'à $800 \times 800$ dans cette expérience | $128 \times 128$ (SRN) | Dépend du prétraitement; extraction mesh paramétrée à $256^3$ |
 | **Sortie produite** | Densité volumique continue | Densité volumique continue | **Maillage 3D (.obj) + Rendu vidéo** |
-| **Qualité visuelle** | PSNR: **17.76 dB** / SSIM: **0.77** | Silhouette globale, bords flous | Géométrie 3D étanche, nette et instantanée |
+| **Qualité mesurée** | PSNR: **17.76 dB** / SSIM: **0.77** / LPIPS: **0.13** sur l'évaluation Nerfstudio enregistrée | Rendu visuel disponible; pas de métriques communes enregistrées | Rendu et OBJ disponibles dans le notebook; pas de métriques communes enregistrées |
 
 ---
 
 ## 6. Conclusion Générale
 
-Ce projet met en évidence l'évolution fondamentale du domaine de la vision 3D en 4 ans :
+Ce projet illustre l'évolution des représentations de vision 3D entre 2020 et 2024 :
 - D'une approche mathématique purement géométrique mais rigide (NeRF),
 - À l'introduction du conditionnement par apprentissage profond convolutif (pixelNeRF),
-- Jusqu'aux modèles fondation multimodaux modernes capables de générer un univers 3D complet en un battement de cil (LRM).
+- Jusqu'aux modèles image-vers-3D tels que TripoSR, qui prédisent une forme 3D à partir d'une seule image.
+
+Les expériences réunies ici ne constituent pas un benchmark quantitatif contrôlé entre les trois méthodes : elles utilisent des données, des entrées et des sorties différentes. Seule l'expérience NeRF dispose de métriques quantitatives conservées. Le script commun de métriques permet une future comparaison lorsque des vues cibles appariées auront été préparées pour chaque méthode.

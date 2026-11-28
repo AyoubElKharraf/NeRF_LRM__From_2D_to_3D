@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>De la 2D à la 3D : NeRF, pixelNeRF & LRM | Master M2I</title>
+  <title>De la 2D à la 3D : NeRF, pixelNeRF & TripoSR | Master M2I</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -25,10 +25,6 @@
   </script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Three.js, OrbitControls & OBJLoader CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -62,7 +58,7 @@
             <span class="font-bold text-lg bg-gradient-to-r from-sky-400 via-indigo-300 to-cyan-300 bg-clip-text text-transparent">De la 2D à la 3D</span>
             <span class="px-2 py-0.5 text-xs rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20 font-medium">Master M2I</span>
           </div>
-          <p class="text-xs text-slate-400">Étude Comparative : NeRF, pixelNeRF & LRM</p>
+          <p class="text-xs text-slate-400">Étude : NeRF, pixelNeRF &amp; TripoSR</p>
         </div>
       </div>
 
@@ -77,16 +73,13 @@
         <button onclick="switchTab('metrics')" id="nav-metrics" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
           <i data-lucide="gauge" class="w-4 h-4 inline-block mr-1.5"></i>Métriques & Benchmark
         </button>
-        <button onclick="switchTab('playground')" id="nav-playground" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
-          <i data-lucide="wand-2" class="w-4 h-4 inline-block mr-1.5"></i>Zone de Test 2D→3D
-        </button>
       </nav>
 
       <!-- Status Pill -->
       <div class="flex items-center space-x-3">
         <div class="flex items-center space-x-2 text-xs bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-full font-medium">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Projet 100% Validé</span>
+          <span>Démonstration des résultats</span>
         </div>
       </div>
     </div>
@@ -114,7 +107,7 @@
             De la 2D à la 3D : L'Évolution des <span class="bg-gradient-to-r from-sky-400 via-indigo-400 to-cyan-400 bg-clip-text text-transparent">Champs de Radiance</span>
           </h1>
           <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
-            Comprendre et évaluer la transition technologique majeure intervenue entre 2020 et 2024 : de l'optimisation continue par scène (<strong class="text-white">NeRF</strong>), à la généralisation monoculaire par CNN (<strong class="text-white">pixelNeRF</strong>), jusqu'aux modèles fondation multimodaux instantanés (<strong class="text-white">LRM / TripoSR</strong>).
+            Présenter trois approches de reconstruction et de synthèse 3D : optimisation par scène avec <strong class="text-white">Nerfacto</strong>, champ conditionné avec <strong class="text-white">pixelNeRF</strong> et modèle image-vers-3D <strong class="text-white">TripoSR</strong>.
           </p>
           <div class="pt-2 flex flex-wrap gap-4 text-sm text-slate-400">
             <div class="flex items-center space-x-2">
@@ -172,7 +165,7 @@
             </p>
             <div class="space-y-2 border-t border-slate-800 pt-3 text-xs text-slate-300">
               <div class="flex justify-between"><span class="text-slate-500">Entrée :</span> <span class="text-indigo-300 font-semibold">1 seule image 2D (Monoculaire)</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">Temps :</span> <span>~3 min (Inférence sans entraînement)</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Temps :</span> <span>non mesuré de manière reproductible</span></div>
               <div class="flex justify-between"><span class="text-slate-500">Rendu :</span> <span>Volume Rendering conditionné</span></div>
             </div>
           </div>
@@ -181,19 +174,19 @@
           <div class="group relative rounded-xl border border-slate-800 bg-slate-900/60 p-6 hover:border-cyan-500/50 transition-all hover:shadow-xl hover:shadow-cyan-500/5">
             <div class="flex items-center justify-between mb-4">
               <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">2023 - 2024</span>
-              <span class="text-xs text-slate-400 font-mono">Hong et al. / Stability AI</span>
+              <span class="text-xs text-slate-400 font-mono">Tochilkin et al. / Stability AI &amp; VAST</span>
             </div>
             <h3 class="text-lg font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors flex items-center justify-between">
-              3. LRM / TripoSR
+              3. TripoSR (distinct de LRM)
               <i data-lucide="arrow-right" class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity"></i>
             </h3>
             <p class="text-sm text-slate-400 leading-relaxed mb-4">
-              Modèle fondation Vision Transformer (DINO ViT) prédisant directement un Triplane-NeRF et extrayant un maillage 3D (.obj) instantané.
+              Modèle image-vers-3D TripoSR prédisant une représentation triplane et permettant l'extraction d'un maillage.
             </p>
             <div class="space-y-2 border-t border-slate-800 pt-3 text-xs text-slate-300">
-              <div class="flex justify-between"><span class="text-slate-500">Entrée :</span> <span class="text-cyan-300 font-semibold">1 image in-the-wild (non calibrée)</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">Temps :</span> <span class="text-emerald-400 font-bold">&lt; 1 seconde (~0.6s)</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">Rendu :</span> <span class="text-cyan-300 font-semibold">Mesh 3D (.obj) + Rendu vidéo</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Entrée :</span> <span class="text-cyan-300 font-semibold">Une image RGB</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Temps :</span> <span class="text-emerald-400 font-bold">Non mesure de facon comparable</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Rendu :</span> <span class="text-cyan-300 font-semibold">Mesh exportable et vidéo</span></div>
             </div>
           </div>
         </div>
@@ -213,7 +206,7 @@
                 <th class="py-4 px-6 font-semibold">Critère d'Évaluation</th>
                 <th class="py-4 px-6 font-semibold text-sky-400">1. NeRF (2020)</th>
                 <th class="py-4 px-6 font-semibold text-indigo-400">2. pixelNeRF (2021)</th>
-                <th class="py-4 px-6 font-semibold text-cyan-400">3. LRM / TripoSR (2023)</th>
+                <th class="py-4 px-6 font-semibold text-cyan-400">3. TripoSR</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/60 font-mono text-xs">
@@ -221,43 +214,43 @@
                 <td class="py-3.5 px-6 font-sans font-medium text-slate-300">Paradigme d'apprentissage</td>
                 <td class="py-3.5 px-6 text-slate-400">Optimisation par scène (overfitting pur)</td>
                 <td class="py-3.5 px-6 text-slate-400">Conditionnement spatialisé (CNN Prior)</td>
-                <td class="py-3.5 px-6 text-emerald-400 font-semibold">Modèle Fondation 3D (Transformer)</td>
+                <td class="py-3.5 px-6 text-emerald-400 font-semibold">Modèle image-vers-3D (Transformer)</td>
               </tr>
               <tr class="hover:bg-slate-800/30">
                 <td class="py-3.5 px-6 font-sans font-medium text-slate-300">Nombre de vues en entrée</td>
                 <td class="py-3.5 px-6">~100 photos denses multi-angles</td>
                 <td class="py-3.5 px-6 text-indigo-300">1 seule image (Monoculaire)</td>
-                <td class="py-3.5 px-6 text-cyan-300 font-bold">1 seule image (In-the-wild)</td>
+                <td class="py-3.5 px-6 text-cyan-300 font-bold">Une image RGB</td>
               </tr>
               <tr class="hover:bg-slate-800/30">
                 <td class="py-3.5 px-6 font-sans font-medium text-slate-300">Calibration Caméra (R, t)</td>
-                <td class="py-3.5 px-6 text-rose-400">Obligatoire (COLMAP SfM)</td>
+                <td class="py-3.5 px-6 text-rose-400">Poses fournies par le dataset Lego</td>
                 <td class="py-3.5 px-6">Poses relatives d'entraînement</td>
-                <td class="py-3.5 px-6 text-emerald-400 font-semibold">Aucune (Non calibré)</td>
+                <td class="py-3.5 px-6 text-emerald-400 font-semibold">Aucune pose caméra d'entrée</td>
               </tr>
               <tr class="hover:bg-slate-800/30">
                 <td class="py-3.5 px-6 font-sans font-medium text-slate-300">Temps de calcul total (T4)</td>
-                <td class="py-3.5 px-6">~15 min entraînement GPU</td>
-                <td class="py-3.5 px-6">~3 min volume rendering</td>
-                <td class="py-3.5 px-6 text-emerald-400 font-bold">&lt; 1 seconde (~0.6s)</td>
+                <td class="py-3.5 px-6">Durée indicative du journal, protocole incomplet</td>
+                <td class="py-3.5 px-6">Non documenté de façon reproductible</td>
+                <td class="py-3.5 px-6 text-emerald-400 font-bold">Non mesure de facon comparable</td>
               </tr>
               <tr class="hover:bg-slate-800/30">
                 <td class="py-3.5 px-6 font-sans font-medium text-slate-300">Résolution native</td>
                 <td class="py-3.5 px-6">800 × 800 px</td>
                 <td class="py-3.5 px-6 text-amber-400">128 × 128 px (SRN Chairs)</td>
-                <td class="py-3.5 px-6 text-cyan-300">512 × 512 px / Mesh 256³</td>
+                <td class="py-3.5 px-6 text-cyan-300">Résolution du rendu dépend du réglage</td>
               </tr>
               <tr class="hover:bg-slate-800/30">
                 <td class="py-3.5 px-6 font-sans font-medium text-slate-300">Format de sortie 3D</td>
                 <td class="py-3.5 px-6">Champ de radiance volumique</td>
                 <td class="py-3.5 px-6">Champ de radiance volumique</td>
-                <td class="py-3.5 px-6 text-emerald-400 font-semibold">Maillage 3D (.obj) + Rendu vidéo</td>
+                <td class="py-3.5 px-6 text-emerald-400 font-semibold">Champ volumique; export de mesh possible</td>
               </tr>
               <tr class="hover:bg-slate-800/30">
                 <td class="py-3.5 px-6 font-sans font-medium text-slate-300">Qualité géométrique constatée</td>
-                <td class="py-3.5 px-6 text-emerald-400">Excellente sur la scène (PSNR 17.76 dB)</td>
-                <td class="py-3.5 px-6 text-amber-400">Silhouette nette, face arrière floue</td>
-                <td class="py-3.5 px-6 text-cyan-300">Géométrie étanche, nette et instantanée</td>
+                <td class="py-3.5 px-6 text-emerald-400">Métriques Nerfacto disponibles, non comparables</td>
+                <td class="py-3.5 px-6 text-amber-400">Rendu visuel; métriques communes absentes</td>
+                <td class="py-3.5 px-6 text-cyan-300">Rendu visuel; géométrie non évaluée</td>
               </tr>
             </tbody>
           </table>
@@ -280,7 +273,7 @@
           2. pixelNeRF (Yu 2021)
         </button>
         <button onclick="switchModelSubTab('lrm')" id="subtab-lrm" class="model-subtab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200">
-          3. LRM / TripoSR (Hong 2023)
+          3. TripoSR
         </button>
       </div>
 
@@ -387,7 +380,7 @@
               <div class="grid grid-cols-2 gap-2 text-slate-300">
                 <div>• Dataset : <strong>ShapeNet SRN Chairs</strong></div>
                 <div>• Entrée : <strong>1 seule vue (P=64)</strong></div>
-                <div>• Temps : <strong>~3 min (Volume Rendering)</strong></div>
+                <div>• Temps : <strong>non mesuré de manière reproductible</strong></div>
                 <div>• Résolution : <strong>128 × 128 px</strong></div>
               </div>
             </div>
@@ -418,11 +411,11 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           <div class="space-y-4">
             <h3 class="text-2xl font-extrabold text-white flex items-center space-x-2">
-              <span class="text-cyan-400">LRM / TripoSR :</span>
-              <span>Modèle Fondation Instantané</span>
+              <span class="text-cyan-400">TripoSR (distinct de LRM) :</span>
+              <span>Modèle image-vers-3D</span>
             </h3>
             <p class="text-sm text-slate-300 leading-relaxed">
-              LRM représente l'état de l'art actuel (Hong et al., 2023 / Stability AI). Il remplace les CNN lents par des <strong>Vision Transformers (DINO ViT)</strong> et prédit directement une représentation 3D explicite (Triplane NeRF).
+              TripoSR (Stability AI / VAST) est distinct du modèle LRM de Hong et al. Il prédit une représentation triplane à partir d'une image.
             </p>
             
             <div class="space-y-3">
@@ -442,7 +435,7 @@
                   <span>Triplane-NeRF & Marching Cubes 256³</span>
                 </h4>
                 <p class="text-xs text-slate-400 leading-relaxed">
-                  Décodeur Transformer prédisant 3 plans orthogonaux (XY, XZ, YZ) et extraction directe d'un <strong>maillage polygonal 3D étanche (.obj)</strong> via `torchmcubes`.
+                  Décodeur Transformer prédisant une représentation triplane; un maillage peut être extrait. L'étanchéité et la qualité géométrique ne sont pas mesurées ici.
                 </p>
               </div>
             </div>
@@ -452,8 +445,8 @@
               <div class="text-slate-400 font-semibold uppercase tracking-wider">Résultats Expérimentaux (Samir) :</div>
               <div class="grid grid-cols-2 gap-2 text-slate-300">
                 <div>• Modèle : <strong>stabilityai/TripoSR</strong></div>
-                <div>• Inférence GPU : <strong class="text-emerald-400">~0.6 seconde</strong></div>
-                <div>• Format de sortie : <strong>Mesh .obj + MP4 30fps</strong></div>
+                <div>• Inférence GPU : <strong class="text-emerald-400">non mesure</strong></div>
+                <div>• Format de sortie : <strong>Vidéo d'exemple MP4</strong></div>
                 <div>• Résolution : <strong>Marching Cubes 256³</strong></div>
               </div>
             </div>
@@ -478,549 +471,57 @@
     <!-- 3. MÉTRIQUES & BENCHMARK TAB -->
     <!-- ========================================================================= -->
     <section id="tab-metrics" class="hidden space-y-8 animate-fade-in">
-      
-      <div>
-        <h2 class="text-2xl font-bold text-white mb-2">Métriques d'Évaluation & Comparaison Visuelle des 3 Modèles</h2>
-        <p class="text-sm text-slate-400 max-w-3xl">
-          En vision 3D et synthèse de nouvelles vues (*Novel View Synthesis*), on évalue quantitativement la fidélité de l'image générée par rapport à la photo réelle de référence (*Ground Truth*) avec trois métriques complémentaires (PSNR, SSIM, LPIPS), tout en analysant visuellement la cohérence géométrique 3D.
-        </p>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-8 space-y-4">
+        <h2 class="text-2xl font-bold text-white">Mesures disponibles et limites de comparaison</h2>
+        <p class="text-slate-300">Les exp&eacute;riences utilisent des jeux de donn&eacute;es et des protocoles diff&eacute;rents. Il n'existe pas encore de benchmark quantitatif commun pour les trois mod&egrave;les.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <article class="rounded-xl border border-sky-500/30 bg-slate-950 p-5">
+            <h3 class="font-bold text-sky-300">NeRF / Nerfacto, Lego</h3>
+            <dl class="mt-3 space-y-2 text-sm text-slate-300">
+              <div class="flex justify-between"><dt>PSNR</dt><dd>17.7616 &plusmn; 3.1408 dB</dd></div>
+              <div class="flex justify-between"><dt>SSIM</dt><dd>0.7696 &plusmn; 0.0491</dd></div>
+              <div class="flex justify-between"><dt>LPIPS</dt><dd>0.1299 &plusmn; 0.0960</dd></div>
+            </dl>
+            <p class="mt-3 text-xs text-slate-500">Evaluation Nerfstudio conservee dans outputs/benchmark_results/metrics_30000.json.</p>
+          </article>
+          <article class="rounded-xl border border-indigo-500/30 bg-slate-950 p-5">
+            <h3 class="font-bold text-indigo-300">pixelNeRF / SRN Chairs</h3>
+            <p class="mt-3 text-sm text-slate-300">Video de rendu disponible. Pas de scores PSNR, SSIM ou LPIPS communs conserves.</p>
+          </article>
+          <article class="rounded-xl border border-cyan-500/30 bg-slate-950 p-5">
+            <h3 class="font-bold text-cyan-300">TripoSR</h3>
+            <p class="mt-3 text-sm text-slate-300">Video et mesh exportes par le notebook. Pas de verite terrain appariee ni de score image ou geometrie conserve.</p>
+          </article>
+        </div>
+        <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-sm text-amber-100">
+          Les scores NeRF de cette experience ne doivent pas etre compares directement aux rendus pixelNeRF ou TripoSR. Pour creer une comparaison, fournir les memes vues cibles et images de reference, puis utiliser src/common/metrics.py.
+        </div>
+        <p class="text-xs text-slate-500">PSNR et SSIM comparent des images alignees. LPIPS compare des caracteristiques perceptuelles. Ces metriques ne suffisent pas a evaluer la geometrie d'un objet 3D.</p>
       </div>
 
-      <!-- MATRICE DE COMPARAISON VISUELLE CÔTE À CÔTE -->
       <div class="space-y-4">
-        <h3 class="text-lg font-bold text-white flex items-center space-x-2">
-          <i data-lucide="split" class="w-5 h-5 text-indigo-400"></i>
-          <span>Comparaison Visuelle Directe (NeRF vs pixelNeRF vs LRM)</span>
-        </h3>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          
-          <!-- 1. CARTE VISUELLE NERF -->
-          <div class="rounded-2xl border border-sky-500/30 bg-slate-900/60 p-5 space-y-4 flex flex-col justify-between hover:border-sky-500/60 transition-all">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20">1. NeRF (Mildenhall 2020)</span>
-                <span class="text-xs font-mono text-emerald-400">Excellente Scène</span>
-              </div>
-              <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-black aspect-video">
-                <video src="assets/videos/lego_5000_spiral_hd.mp4" controls autoplay loop muted class="w-full h-full object-cover"></video>
-              </div>
-              <div class="text-xs text-slate-300 font-semibold">Rendu Volumétrique Continu (Lego 800×800)</div>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Apprentissage par cœur d'une scène complète via ~100 vues calibrées. Les détails géométriques fins et réflexions spéculaires sont parfaitement restitués.
-              </p>
-            </div>
-
-            <div class="pt-3 border-t border-slate-800 space-y-2">
-              <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
-                  <div class="text-[10px] text-slate-500 uppercase">PSNR</div>
-                  <div class="text-xs font-bold text-sky-400 font-mono">17.76 dB</div>
-                </div>
-                <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
-                  <div class="text-[10px] text-slate-500 uppercase">SSIM</div>
-                  <div class="text-xs font-bold text-sky-400 font-mono">0.77</div>
-                </div>
-                <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
-                  <div class="text-[10px] text-slate-500 uppercase">LPIPS</div>
-                  <div class="text-xs font-bold text-emerald-400 font-mono">0.13</div>
-                </div>
-              </div>
-              <div class="text-[11px] text-slate-400 flex justify-between pt-1">
-                <span>Temps : <strong class="text-slate-200">~15 min (T4)</strong></span>
-                <span>Sortie : <strong class="text-sky-300">Volume 5D</strong></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2. CARTE VISUELLE PIXELNERF -->
-          <div class="rounded-2xl border border-indigo-500/30 bg-slate-900/60 p-5 space-y-4 flex flex-col justify-between hover:border-indigo-500/60 transition-all">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">2. pixelNeRF (Yu 2021)</span>
-                <span class="text-xs font-mono text-amber-400">Flou Face Arrière</span>
-              </div>
-              <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-black aspect-video">
-                <video src="assets/videos/pixelnerf_chair_1view.mp4" controls autoplay loop muted class="w-full h-full object-cover"></video>
-              </div>
-              <div class="text-xs text-slate-300 font-semibold">Volume Conditionné CNN (ShapeNet 128×128)</div>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Génération monoculaire (1 vue). L'avant et la silhouette sont fidèles, mais la face cachée est lissée par le prior statistique moyen du dataset.
-              </p>
-            </div>
-
-            <div class="pt-3 border-t border-slate-800 space-y-2">
-              <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
-                  <div class="text-[10px] text-slate-500 uppercase">Résolution</div>
-                  <div class="text-xs font-bold text-amber-400 font-mono">128² px</div>
-                </div>
-                <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
-                  <div class="text-[10px] text-slate-500 uppercase">Généralis.</div>
-                  <div class="text-xs font-bold text-indigo-400 font-mono">Chaises</div>
-                </div>
-                <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
-                  <div class="text-[10px] text-slate-500 uppercase">Géométrie</div>
-                  <div class="text-xs font-bold text-amber-400 font-mono">Floue dos</div>
-                </div>
-              </div>
-              <div class="text-[11px] text-slate-400 flex justify-between pt-1">
-                <span>Temps : <strong class="text-slate-200">~3 min rendering</strong></span>
-                <span>Sortie : <strong class="text-indigo-300">Volume CNN</strong></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. CARTE VISUELLE LRM / TRIPOSR -->
-          <div class="rounded-2xl border border-cyan-500/30 bg-slate-900/60 p-5 space-y-4 flex flex-col justify-between hover:border-cyan-500/60 transition-all">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">3. LRM / TripoSR (2023)</span>
-                <span class="text-xs font-mono text-emerald-400">Instantané & Étanche</span>
-              </div>
-              <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-black aspect-video">
-                <video src="assets/videos/lrm_triposr_render.mp4" controls autoplay loop muted class="w-full h-full object-cover"></video>
-              </div>
-              <div class="text-xs text-slate-300 font-semibold">Transformer Triplane + Maillage .OBJ (512×512)</div>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Modèle de fondation à grande échelle. Prédit un triplan complet et extrait instantanément un vrai maillage polygonal 3D manipulable.
-              </p>
-            </div>
-
-            <div class="pt-3 border-t border-slate-800 space-y-2">
-              <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
-                  <div class="text-[10px] text-slate-500 uppercase">Vitesse</div>
-                  <div class="text-xs font-bold text-emerald-400 font-mono">0.62 s</div>
-                </div>
-                <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
-                  <div class="text-[10px] text-slate-500 uppercase">Marching C.</div>
-                  <div class="text-xs font-bold text-cyan-400 font-mono">256³</div>
-                </div>
-                <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
-                  <div class="text-[10px] text-slate-500 uppercase">Export</div>
-                  <div class="text-xs font-bold text-emerald-400 font-mono">.OBJ 3D</div>
-                </div>
-              </div>
-              <div class="text-[11px] text-slate-400 flex justify-between pt-1">
-                <span>Temps : <strong class="text-emerald-400 font-bold">&lt; 1s (GPU T4)</strong></span>
-                <span>Sortie : <strong class="text-cyan-300">Maillage + Vidéo</strong></span>
-              </div>
-            </div>
-          </div>
-
+        <h2 class="text-2xl font-bold text-white">Explication Détaillée des 3 Métriques Fondamentales</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <article class="rounded-2xl border border-sky-500/30 bg-slate-900/60 p-6 space-y-3">
+            <h3 class="text-lg font-bold text-sky-300">PSNR</h3>
+            <p class="text-sm text-slate-300">Le Peak Signal-to-Noise Ratio exprime l'erreur quadratique moyenne entre l'image predite et la reference en decibels. Une valeur plus elevee indique une erreur pixel a pixel plus faible.</p>
+            <p class="text-xs text-slate-500">Sensible aux decalages et aux differences de luminosite; a interpreter avec les autres mesures.</p>
+          </article>
+          <article class="rounded-2xl border border-indigo-500/30 bg-slate-900/60 p-6 space-y-3">
+            <h3 class="text-lg font-bold text-indigo-300">SSIM</h3>
+            <p class="text-sm text-slate-300">Le Structural Similarity Index compare localement la luminance, le contraste et la structure de deux images. Il varie generalement de 0 a 1; une valeur proche de 1 indique une forte similarite.</p>
+            <p class="text-xs text-slate-500">Les images doivent etre alignees et avoir les memes dimensions.</p>
+          </article>
+          <article class="rounded-2xl border border-cyan-500/30 bg-slate-900/60 p-6 space-y-3">
+            <h3 class="text-lg font-bold text-cyan-300">LPIPS</h3>
+            <p class="text-sm text-slate-300">Learned Perceptual Image Patch Similarity mesure la distance entre des caracteristiques extraites par un reseau pre-entraine. Une valeur plus faible indique une plus grande similarite perceptuelle.</p>
+            <p class="text-xs text-slate-500">Le resultat depend du reseau LPIPS choisi et ne mesure pas directement la geometrie 3D.</p>
+          </article>
         </div>
       </div>
-
-      <!-- COMPARAISON DES PROFILES DE PERFORMANCE (BARRES HORIZONTALES) -->
-      <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-5">
-        <h3 class="text-base font-bold text-white flex items-center space-x-2">
-          <i data-lucide="bar-chart-3" class="w-5 h-5 text-sky-400"></i>
-          <span>Profil Comparatif des 3 Approches (Synthèse Technique)</span>
-        </h3>
-
-        <div class="space-y-4 text-xs">
-          <!-- Vitesse d'Inférence -->
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-slate-300">
-              <span class="font-semibold">Vitesse d'Inférence / Génération (Plus rapide = Mieux)</span>
-              <span class="text-slate-400">LRM (&lt;1s) &gt;&gt; pixelNeRF (~3min) &gt;&gt; NeRF (~15min train)</span>
-            </div>
-            <div class="h-3 w-full bg-slate-950 rounded-full overflow-hidden flex">
-              <div class="bg-emerald-500 h-full text-[9px] font-bold text-slate-950 flex items-center justify-center" style="width: 95%">LRM (0.6s)</div>
-              <div class="bg-amber-500 h-full text-[9px] font-bold text-slate-950 flex items-center justify-center" style="width: 30%">pixelNeRF (3m)</div>
-              <div class="bg-rose-500 h-full text-[9px] font-bold text-slate-950 flex items-center justify-center" style="width: 10%">NeRF</div>
-            </div>
-          </div>
-
-          <!-- Flexibilité d'Entrée -->
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-slate-300">
-              <span class="font-semibold">Facilité d'Utilisation / Entrées Requises</span>
-              <span class="text-slate-400">LRM (1 photo brute) vs pixelNeRF (1 photo) vs NeRF (100 photos + COLMAP)</span>
-            </div>
-            <div class="h-3 w-full bg-slate-950 rounded-full overflow-hidden flex">
-              <div class="bg-cyan-500 h-full text-[9px] font-bold text-slate-950 flex items-center justify-center" style="width: 95%">LRM (1 vue non calibrée)</div>
-              <div class="bg-indigo-500 h-full text-[9px] font-bold text-slate-950 flex items-center justify-center" style="width: 75%">pixelNeRF (1 vue)</div>
-              <div class="bg-slate-700 h-full text-[9px] font-bold text-slate-300 flex items-center justify-center" style="width: 25%">NeRF (100 vues)</div>
-            </div>
-          </div>
-
-          <!-- Précision Géométrique -->
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-slate-300">
-              <span class="font-semibold">Fidélité des Détails Fins & Réflexions Spéculaires</span>
-              <span class="text-slate-400">NeRF (Excellente sur scène) &gt; LRM (Très bonne) &gt; pixelNeRF (Moyenne/floue)</span>
-            </div>
-            <div class="h-3 w-full bg-slate-950 rounded-full overflow-hidden flex">
-              <div class="bg-sky-500 h-full text-[9px] font-bold text-slate-950 flex items-center justify-center" style="width: 92%">NeRF (PSNR 17.76 dB)</div>
-              <div class="bg-cyan-500 h-full text-[9px] font-bold text-slate-950 flex items-center justify-center" style="width: 80%">LRM TripoSR</div>
-              <div class="bg-indigo-500 h-full text-[9px] font-bold text-slate-950 flex items-center justify-center" style="width: 50%">pixelNeRF</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3 Metrics Cards (PSNR / SSIM / LPIPS) -->
-      <div class="space-y-3">
-        <h3 class="text-base font-bold text-white flex items-center space-x-2">
-          <i data-lucide="calculator" class="w-5 h-5 text-emerald-400"></i>
-          <span>Explication Détaillée des 3 Métriques Fondamentales</span>
-        </h3>
-        
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          
-          <!-- PSNR -->
-          <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20 font-mono">PSNR (dB)</span>
-              <span class="text-xs text-emerald-400 font-semibold">Plus haut = Mieux</span>
-            </div>
-            <div>
-              <h3 class="text-lg font-bold text-white">Peak Signal-to-Noise Ratio</h3>
-              <p class="text-xs text-slate-400 mt-1">Fidélité pixel par pixel brute (Signal/Bruit)</p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80">
-              <div class="text-2xl font-extrabold text-sky-400 font-mono">17.76 dB</div>
-              <div class="text-xs text-slate-500 mt-1">Score NeRF Lego (± 3.14 dB)</div>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Mesure l'erreur quadratique moyenne (MSE) sur les intensités RGB. Indique la conformité globale des couleurs mais peut tolérer un léger flou uniforme.
-            </p>
-          </div>
-
-          <!-- SSIM -->
-          <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-mono">SSIM (0 - 1)</span>
-              <span class="text-xs text-emerald-400 font-semibold">Proche de 1 = Mieux</span>
-            </div>
-            <div>
-              <h3 class="text-lg font-bold text-white">Structural Similarity</h3>
-              <p class="text-xs text-slate-400 mt-1">Cohérence des formes, arêtes et contrastes</p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80">
-              <div class="text-2xl font-extrabold text-indigo-400 font-mono">0.7695</div>
-              <div class="text-xs text-slate-500 mt-1">Score NeRF Lego (± 0.049)</div>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Compare la luminance, le contraste et les structures locales. Plus sensible à la netteté des contours géométriques qu'un simple calcul pixel à pixel.
-            </p>
-          </div>
-
-          <!-- LPIPS -->
-          <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono">LPIPS (≥ 0)</span>
-              <span class="text-xs text-emerald-400 font-semibold">Plus bas = Mieux</span>
-            </div>
-            <div>
-              <h3 class="text-lg font-bold text-white">Perceptual Similarity</h3>
-              <p class="text-xs text-slate-400 mt-1">Distance perceptive neuronale profonde</p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80">
-              <div class="text-2xl font-extrabold text-cyan-400 font-mono">0.1298</div>
-              <div class="text-xs text-slate-500 mt-1">Score NeRF Lego (Distance basse = Réaliste)</div>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Passe l'image générée et la cible dans un réseau AlexNet pré-entraîné. C'est la métrique la plus fidèle à ce que l'œil humain juge photoréaliste.
-            </p>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- JSON Raw Viewer -->
-      <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/40 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-200 flex items-center space-x-2">
-            <i data-lucide="file-json" class="w-4 h-4 text-sky-400"></i>
-            <span>Sortie JSON Brute Officielle (`metrics_30000.json`)</span>
-          </h3>
-          <span class="text-xs font-mono text-slate-500">nerfacto @ 30 000 itérations</span>
-        </div>
-        <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800/80 text-xs text-sky-300 font-mono overflow-x-auto">
-{
-  "checkpoint": "outputs/unnamed/nerfacto/2026-11-25_091818/nerfstudio_models/step-000029999.ckpt",
-  "results": {
-    "psnr": 17.761611938476562,
-    "psnr_std": 3.14078950881958,
-    "ssim": 0.7695554494857788,
-    "ssim_std": 0.0490608774125576,
-    "lpips": 0.12989789247512817,
-    "num_rays_per_sec": 29016.37109375,
-    "fps": 0.04533807933330536
-  }
-}</pre>
-      </div>
-
     </section>
 
-    <!-- ========================================================================= -->
-    <!-- 4. ZONE DE TEST INTERACTIVE 2D -> 3D TAB -->
-    <!-- ========================================================================= -->
-    <section id="tab-playground" class="hidden space-y-8 animate-fade-in">
-      
-      <!-- En-tête explicatif du pipeline -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900/90 to-slate-950 border border-slate-800">
-        <div>
-          <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20 mb-2">
-            <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
-            <span>Architecture Hybride : Inférence Colab / Local + Visualisation Web</span>
-          </div>
-          <h2 class="text-2xl font-extrabold text-white">Zone de Test : Génération 2D ⟶ 3D</h2>
-          <p class="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
-            Fournissez une image d'entrée. Choisissez le modèle cible (<strong>pixelNeRF</strong> ou <strong>LRM / TripoSR</strong>) pour déclencher l'inférence correspondante et charger automatiquement les résultats générés (<code class="text-sky-300">output.mp4</code> et <code class="text-sky-300">model.obj</code>) directement extraits de <code class="text-slate-300">web_app/results/</code>.
-          </p>
-        </div>
 
-        <div class="flex items-center space-x-3 bg-slate-950/80 px-4 py-2.5 rounded-xl border border-slate-800 text-xs">
-          <div class="flex items-center space-x-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-slate-300 font-medium">Pipeline Prêt</span>
-          </div>
-          <span class="text-slate-600">|</span>
-          <span class="text-slate-400 font-mono">web_app/results/</span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        <!-- Colonne Contrôles & Entrées (5 cols) -->
-        <div class="lg:col-span-5 space-y-6">
-          <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-6 shadow-xl">
-            
-            <!-- 1. SÉLECTION DU MODÈLE DÉDIÉ -->
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center space-x-1.5">
-                  <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-[10px] font-mono">1</span>
-                  <span>Sélectionner le Modèle 3D</span>
-                </label>
-                <span class="text-[10px] text-slate-500 font-mono">Routage automatique du script</span>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3">
-                <!-- Bouton LRM -->
-                <button type="button" onclick="selectPlaygroundModel('lrm')" id="pg-btn-lrm" class="p-3.5 rounded-xl border-2 border-cyan-500 bg-cyan-500/10 text-left transition-all relative overflow-hidden group">
-                  <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-bold text-cyan-300 flex items-center space-x-1">
-                      <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-                      <span>LRM / TripoSR</span>
-                    </span>
-                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">0.6s</span>
-                  </div>
-                  <div class="text-[11px] text-slate-300 font-medium">Vision Transformer</div>
-                  <div class="text-[10px] text-slate-400 mt-1">Extraction maillage .OBJ étanche + vidéo 360° fluide</div>
-                  <div class="mt-2 text-[9px] font-mono text-cyan-400/80 bg-slate-950/60 px-2 py-0.5 rounded border border-slate-800/80 truncate">
-                    scripts: run_lrm_inference.py
-                  </div>
-                </button>
-
-                <!-- Bouton pixelNeRF -->
-                <button type="button" onclick="selectPlaygroundModel('pixelnerf')" id="pg-btn-pixelnerf" class="p-3.5 rounded-xl border border-slate-800 bg-slate-950 text-left transition-all hover:border-slate-700 relative overflow-hidden group">
-                  <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-bold text-slate-300 flex items-center space-x-1">
-                      <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-                      <span>pixelNeRF</span>
-                    </span>
-                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">CNN</span>
-                  </div>
-                  <div class="text-[11px] text-slate-300 font-medium">ResNet-34 Conditionné</div>
-                  <div class="text-[10px] text-slate-400 mt-1">Projection spatiale π(X) sur ShapeNet 128px</div>
-                  <div class="mt-2 text-[9px] font-mono text-indigo-400/80 bg-slate-950/60 px-2 py-0.5 rounded border border-slate-800/80 truncate">
-                    scripts: run_pixelnerf_inference.py
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            <!-- 2. IMAGE D'ENTRÉE SOURCE -->
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center space-x-1.5">
-                  <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-[10px] font-mono">2</span>
-                  <span>Fournir l'Image d'Objet (2D)</span>
-                </label>
-                <span class="text-[10px] text-slate-500 font-mono">web_app/inputs/</span>
-              </div>
-
-              <!-- Presets d'objets testés -->
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="loadPresetImage('chair')" id="preset-btn-chair" class="p-2 rounded-xl border border-sky-500 bg-sky-500/10 flex flex-col items-center space-y-1.5 transition-all">
-                  <img src="inputs/input_test.jpg" class="w-12 h-12 object-contain rounded-lg bg-slate-900 border border-slate-800 p-0.5">
-                  <span class="text-[10px] text-slate-200 font-semibold truncate w-full text-center">Chaise SRN</span>
-                </button>
-                <button type="button" onclick="loadPresetImage('chair2')" id="preset-btn-chair2" class="p-2 rounded-xl border border-slate-800 bg-slate-950 hover:border-slate-700 flex flex-col items-center space-y-1.5 transition-all">
-                  <div class="w-12 h-12 bg-slate-900 rounded-lg flex items-center justify-center text-slate-300 border border-slate-800 text-lg">
-                    🪑
-                  </div>
-                  <span class="text-[10px] text-slate-400 font-medium truncate w-full text-center">Fauteuil</span>
-                </button>
-                <button type="button" onclick="loadPresetImage('lego')" id="preset-btn-lego" class="p-2 rounded-xl border border-slate-800 bg-slate-950 hover:border-slate-700 flex flex-col items-center space-y-1.5 transition-all">
-                  <div class="w-12 h-12 bg-slate-900 rounded-lg flex items-center justify-center text-amber-400 border border-slate-800 text-lg">
-                    🚜
-                  </div>
-                  <span class="text-[10px] text-slate-400 font-medium truncate w-full text-center">Lego Truck</span>
-                </button>
-              </div>
-
-              <!-- Zone d'import utilisateur -->
-              <div class="space-y-2">
-                <label class="flex flex-col items-center justify-center p-3.5 border-2 border-dashed border-slate-800 hover:border-sky-500/50 rounded-xl cursor-pointer bg-slate-950/60 transition-all group">
-                  <div class="flex items-center space-x-2 text-slate-400 group-hover:text-sky-400 transition-colors">
-                    <i data-lucide="upload-cloud" class="w-5 h-5"></i>
-                    <span class="text-xs font-semibold text-slate-300 group-hover:text-white">Importer votre propre image</span>
-                  </div>
-                  <span class="text-[10px] text-slate-500 mt-0.5">PNG, JPG détouré ou sur fond blanc (sauvegardé pour le script)</span>
-                  <input type="file" id="pg-upload-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
-                </label>
-
-                <!-- Carte d'aperçu de l'image sélectionnée -->
-                <div id="pg-preview-container" class="flex items-center space-x-3 p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <img id="pg-selected-img" src="inputs/input_test.jpg" class="w-12 h-12 object-contain rounded-lg bg-slate-900 border border-slate-800">
-                  <div class="flex-1 min-w-0">
-                    <div class="text-xs font-bold text-white truncate" id="pg-selected-title">web_app/inputs/input_test.jpg</div>
-                    <div class="text-[10px] text-emerald-400 flex items-center space-x-1 mt-0.5">
-                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                      <span id="pg-selected-status">Prêt pour injection dans le modèle sélectionné</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 3. PARAMÈTRES AVANCÉS & PRÉ-TRAITEMENT -->
-            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800/80 space-y-2 text-xs">
-              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Pré-traitement & Export :</span>
-              <label class="flex items-center space-x-2 text-slate-300 cursor-pointer">
-                <input type="checkbox" id="pg-opt-rembg" checked class="rounded border-slate-700 bg-slate-900 text-sky-500 focus:ring-0">
-                <span>Détourage auto d'arrière-plan (Bria-RMBG 2.0 ONNX)</span>
-              </label>
-              <label class="flex items-center space-x-2 text-slate-300 cursor-pointer">
-                <input type="checkbox" id="pg-opt-marching" checked class="rounded border-slate-700 bg-slate-900 text-sky-500 focus:ring-0">
-                <span>Extraction maillage polygonal 3D Marching Cubes (256³)</span>
-              </label>
-            </div>
-
-            <!-- BOUTON D'ACTION PRINCIPAL -->
-            <button type="button" onclick="runInferenceSimulation()" id="pg-launch-btn" class="w-full py-3.5 px-4 rounded-xl font-extrabold text-sm bg-gradient-to-r from-sky-500 via-indigo-500 to-cyan-500 text-white shadow-xl shadow-sky-500/20 hover:shadow-sky-500/40 hover:opacity-95 transition-all flex items-center justify-center space-x-2">
-              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
-              <span id="pg-launch-label">Lancer l'Inférence & Charger les Résultats</span>
-            </button>
-
-            <!-- Boîte explicative de synchronisation -->
-            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 space-y-1">
-              <div class="font-semibold text-slate-300 flex items-center space-x-1.5">
-                <i data-lucide="folder-symlink" class="w-3.5 h-3.5 text-sky-400"></i>
-                <span>Liaison directe avec vos dossiers :</span>
-              </div>
-              <div>• <strong>Code d'inférence :</strong> <code class="text-sky-300">web_app/models_inference/</code></div>
-              <div>• <strong>Résultats LRM :</strong> <code class="text-cyan-300">web_app/results/lrm/{output.mp4, model.obj}</code></div>
-              <div>• <strong>Résultats pixelNeRF :</strong> <code class="text-indigo-300">web_app/results/pixelnerf/{output.mp4, model.obj}</code></div>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- Colonne Visualiseur 3D & Espace Résultats (7 cols) -->
-        <div class="lg:col-span-7 space-y-4">
-          <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-4 shadow-xl">
-            
-            <!-- Barre d'état du visualiseur -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
-              <div class="flex items-center space-x-2">
-                <i data-lucide="orbit" class="w-5 h-5 text-sky-400"></i>
-                <h3 class="text-base font-bold text-white">Espace de Visualisation des Résultats</h3>
-              </div>
-
-              <!-- Bascule du mode d'affichage -->
-              <div class="flex items-center space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
-                <button type="button" onclick="setViewerDisplayMode('three')" id="vm-btn-three" class="px-3 py-1 rounded-lg bg-sky-500 text-white font-semibold shadow-sm transition-all flex items-center space-x-1.5">
-                  <i data-lucide="box" class="w-3.5 h-3.5"></i>
-                  <span>Maillage 3D (.OBJ)</span>
-                </button>
-                <button type="button" onclick="setViewerDisplayMode('video')" id="vm-btn-video" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white transition-all flex items-center space-x-1.5">
-                  <i data-lucide="film" class="w-3.5 h-3.5"></i>
-                  <span>Vidéo 360° (MP4)</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Conteneur d'affichage principal (Three.js & Vidéo) -->
-            <div id="three-container" class="relative w-full h-[400px] rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner flex items-center justify-center">
-              
-              <!-- Lecteur vidéo orbitale -->
-              <video id="pg-render-video" class="hidden w-full h-full object-contain bg-black" autoplay loop muted playsinline></video>
-
-              <!-- Overlay d'exécution lors du clic sur Générer -->
-              <div id="pg-loader" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md z-20 flex flex-col items-center justify-center space-y-3 p-6 text-center">
-                <div class="w-14 h-14 border-4 border-sky-500/20 border-t-sky-500 rounded-full animate-spin"></div>
-                <div class="text-base font-bold text-white" id="pg-loader-title">Exécution du Modèle 3D...</div>
-                <div class="text-xs font-mono text-sky-400" id="pg-loader-text">Détourage Bria-RMBG + ViT DINO</div>
-                <div class="w-64 bg-slate-800 rounded-full h-2 overflow-hidden shadow-inner">
-                  <div id="pg-progress-bar" class="bg-gradient-to-r from-sky-400 via-indigo-500 to-cyan-400 h-full w-0 transition-all duration-300"></div>
-                </div>
-                <div class="text-[11px] text-slate-500 font-mono">Extraction et lecture depuis web_app/results/</div>
-              </div>
-
-              <!-- Badge en haut à gauche -->
-              <div id="pg-canvas-badge" class="absolute top-3 left-3 px-3 py-1.5 rounded-full text-xs font-mono glassmorphism border border-slate-700/80 text-cyan-300 z-10 flex items-center space-x-2">
-                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-                <span id="pg-canvas-badge-text">Mode 3D interactif : manipulez à la souris</span>
-              </div>
-
-              <!-- Badge statut source de données en bas à droite -->
-              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-md text-[10px] font-mono bg-slate-900/80 border border-slate-800 text-slate-400 z-10">
-                <span id="pg-source-badge">Fichier actif : results/lrm/model.obj</span>
-              </div>
-            </div>
-
-            <!-- Instructions de navigation Three.js -->
-            <div class="flex items-center justify-between text-[11px] text-slate-500 px-1 bg-slate-950/40 p-2 rounded-lg border border-slate-800/60">
-              <span class="flex items-center space-x-1">
-                <i data-lucide="mouse-pointer" class="w-3.5 h-3.5 text-sky-400"></i>
-                <span>Clic gauche + glisser : <strong>Rotation 360°</strong></span>
-              </span>
-              <span>Molette : <strong>Zoom</strong></span>
-              <span>Clic droit : <strong>Pan / Déplacement</strong></span>
-            </div>
-
-            <!-- Fiche de synthèse du résultat extrait -->
-            <div id="pg-result-card" class="p-4 rounded-xl bg-slate-950 border border-slate-800/80 space-y-3">
-              <div class="flex items-center justify-between text-xs border-b border-slate-800/80 pb-2">
-                <span class="text-slate-400 font-medium">Modèle actif : <strong id="res-model-name" class="text-cyan-400">LRM / TripoSR (Hong et al. 2023)</strong></span>
-                <span class="text-emerald-400 font-mono font-bold" id="res-time">Temps calcul : ~0.62 s</span>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3 text-xs">
-                <div class="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800/80">
-                  <div class="text-[10px] text-slate-500 uppercase font-mono">Fichiers Générés Extraits</div>
-                  <div class="text-slate-300 font-mono text-[11px] mt-0.5" id="res-files">
-                    • <span class="text-cyan-300">model.obj</span> (Maillage 3D étanche)<br>
-                    • <span class="text-sky-300">output.mp4</span> (Vidéo orbitale 30fps)
-                  </div>
-                </div>
-
-                <div class="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800/80">
-                  <div class="text-[10px] text-slate-500 uppercase font-mono">Pipeline Exécuté</div>
-                  <div class="text-slate-300 text-[11px] mt-0.5" id="res-pipeline-info">
-                    Détourage Bria-RMBG ⟶ ViT DINO ⟶ Image-to-Triplane ⟶ Marching Cubes
-                  </div>
-                </div>
-              </div>
-
-              <p class="text-xs text-slate-400 leading-relaxed pt-1" id="res-desc">
-                Le modèle fondation a extrait la géométrie 3D à partir de l'image source sans calibration caméra nécessaire. Les résultats ont été chargés depuis votre espace local <code class="text-slate-300 font-mono">web_app/results/lrm/</code>.
-              </p>
-            </div>
-
-          </div>
-        </div>
-
-      </div>
-
-    </section>
 
   </main>
 
@@ -1039,7 +540,7 @@
 
     // Tab Navigation
     function switchTab(tabId) {
-      const tabs = ['overview', 'models', 'metrics', 'playground'];
+      const tabs = ['overview', 'models', 'metrics'];
       tabs.forEach(t => {
         document.getElementById(`tab-${t}`).classList.add('hidden');
         const navBtn = document.getElementById(`nav-${t}`);
@@ -1052,9 +553,6 @@
       activeNav.classList.add('bg-sky-500', 'text-white', 'shadow-sm');
       activeNav.classList.remove('text-slate-400');
 
-      if (tabId === 'playground') {
-        setTimeout(initThreeJS, 100);
-      }
     }
 
     // Models Sub-tab Navigation
@@ -1073,313 +571,6 @@
       activeBtn.classList.remove('text-slate-400', 'font-medium');
     }
 
-    // Playground Interactive 3D Viewer with Three.js
-    let scene, camera, renderer, controls, currentMesh = null;
-    let selectedModel = 'lrm';
-
-    function initThreeJS() {
-      const container = document.getElementById('three-container');
-      if (renderer) {
-        // resize if already initialized
-        renderer.setSize(container.clientWidth, container.clientHeight);
-        camera.aspect = container.clientWidth / container.clientHeight;
-        camera.updateProjectionMatrix();
-        return;
-      }
-
-      // 1. Scene
-      scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x020617);
-
-      // 2. Camera
-      camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
-      camera.position.set(3, 2.5, 4);
-
-      // 3. Renderer
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(container.clientWidth, container.clientHeight);
-      renderer.setPixelRatio(window.devicePixelRatio);
-      renderer.shadowMap.enabled = true;
-      container.appendChild(renderer.domElement);
-
-      // 4. Controls (Orbit)
-      controls = new THREE.OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.05;
-      controls.maxDistance = 15;
-      controls.minDistance = 1;
-
-      // 5. Lights
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
-      scene.add(ambientLight);
-
-      const dirLight1 = new THREE.DirectionalLight(0x38bdf8, 1.2);
-      dirLight1.position.set(5, 10, 7);
-      scene.add(dirLight1);
-
-      const dirLight2 = new THREE.DirectionalLight(0x818cf8, 0.8);
-      dirLight2.position.set(-5, -5, -5);
-      scene.add(dirLight2);
-
-      // 6. Ground Grid
-      const grid = new THREE.GridHelper(10, 20, 0x1e293b, 0x0f172a);
-      grid.position.y = -1;
-      scene.add(grid);
-
-      // 7. Load default initial 3D mesh (stylized 3D chair)
-      createChairMesh('lrm');
-
-      // Animation Loop
-      function animate() {
-        requestAnimationFrame(animate);
-        if (currentMesh) {
-          currentMesh.rotation.y += 0.003;
-        }
-        controls.update();
-        renderer.render(scene, camera);
-      }
-      animate();
-
-      window.addEventListener('resize', () => {
-        if (!container || !renderer) return;
-        camera.aspect = container.clientWidth / container.clientHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(container.clientWidth, container.clientHeight);
-      });
-    }
-
-    // Dynamic Loader for .OBJ mesh from results folder
-    function loadModelFromResults(modelType) {
-      const objPath = modelType === 'lrm' ? 'results/lrm/model.obj' : 'results/pixelnerf/model.obj';
-      const badgeSource = document.getElementById('pg-source-badge');
-      if (badgeSource) badgeSource.textContent = `Fichier actif : ${objPath}`;
-
-      const loader = new THREE.OBJLoader();
-
-      loader.load(
-        objPath,
-        function(obj) {
-          if (currentMesh) scene.remove(currentMesh);
-
-          const mat = new THREE.MeshStandardMaterial({
-            color: modelType === 'lrm' ? 0x0284c7 : 0x6366f1,
-            roughness: modelType === 'lrm' ? 0.35 : 0.65,
-            metalness: modelType === 'lrm' ? 0.25 : 0.05,
-            side: THREE.DoubleSide
-          });
-
-          obj.traverse(function(child) {
-            if (child.isMesh) {
-              child.material = mat;
-              child.castShadow = true;
-              child.receiveShadow = true;
-            }
-          });
-
-          currentMesh = obj;
-          currentMesh.position.y = -0.3;
-          scene.add(currentMesh);
-          console.log("OBJ Mesh chargé avec succès depuis :", objPath);
-        },
-        function(xhr) {
-          console.log((xhr.loaded / xhr.total * 100) + '% chargé');
-        },
-        function(error) {
-          console.warn("Erreur chargement OBJ (fallback géométrie procédurale) :", error);
-          createChairMesh(modelType);
-        }
-      );
-    }
-
-    // View Mode Toggle (Three.js 3D Mesh vs Video Player)
-    let currentViewerMode = 'three';
-
-    function setViewerDisplayMode(mode) {
-      currentViewerMode = mode;
-      const btnThree = document.getElementById('vm-btn-three');
-      const btnVideo = document.getElementById('vm-btn-video');
-      const videoElem = document.getElementById('pg-render-video');
-      const threeCanvas = renderer ? renderer.domElement : null;
-      const badgeText = document.getElementById('pg-canvas-badge-text');
-      const badgeSource = document.getElementById('pg-source-badge');
-
-      if (mode === 'three') {
-        btnThree.className = "px-3 py-1 rounded-lg bg-sky-500 text-white font-semibold shadow-sm transition-all flex items-center space-x-1.5";
-        btnVideo.className = "px-3 py-1 rounded-lg text-slate-400 hover:text-white transition-all flex items-center space-x-1.5";
-        videoElem.classList.add('hidden');
-        videoElem.pause();
-        if (threeCanvas) threeCanvas.style.display = 'block';
-        badgeText.textContent = "Mode 3D interactif : manipulez à la souris";
-        if (badgeSource) badgeSource.textContent = `Fichier actif : results/${selectedModel}/model.obj`;
-      } else {
-        btnVideo.className = "px-3 py-1 rounded-lg bg-sky-500 text-white font-semibold shadow-sm transition-all flex items-center space-x-1.5";
-        btnThree.className = "px-3 py-1 rounded-lg text-slate-400 hover:text-white transition-all flex items-center space-x-1.5";
-        if (threeCanvas) threeCanvas.style.display = 'none';
-        videoElem.classList.remove('hidden');
-        const videoSrc = selectedModel === 'lrm' ? 'results/lrm/output.mp4' : 'results/pixelnerf/output.mp4';
-        videoElem.src = videoSrc;
-        videoElem.play();
-        badgeText.textContent = selectedModel === 'lrm' ? "Vidéo 360° fluide générée par LRM (30 fps)" : "Vidéo 360° générée par pixelNeRF (Ray Marching)";
-        if (badgeSource) badgeSource.textContent = `Fichier actif : ${videoSrc}`;
-      }
-    }
-
-    // Model selection in playground
-    function selectPlaygroundModel(m) {
-      selectedModel = m;
-      const btnLrm = document.getElementById('pg-btn-lrm');
-      const btnPixel = document.getElementById('pg-btn-pixelnerf');
-      const badgeSource = document.getElementById('pg-source-badge');
-
-      if (m === 'lrm') {
-        btnLrm.className = "p-3.5 rounded-xl border-2 border-cyan-500 bg-cyan-500/10 text-left transition-all relative overflow-hidden group";
-        btnPixel.className = "p-3.5 rounded-xl border border-slate-800 bg-slate-950 text-left transition-all hover:border-slate-700 relative overflow-hidden group";
-      } else {
-        btnPixel.className = "p-3.5 rounded-xl border-2 border-indigo-500 bg-indigo-500/10 text-left transition-all relative overflow-hidden group";
-        btnLrm.className = "p-3.5 rounded-xl border border-slate-800 bg-slate-950 text-left transition-all hover:border-slate-700 relative overflow-hidden group";
-      }
-
-      if (badgeSource) {
-        badgeSource.textContent = currentViewerMode === 'three' ? `Fichier actif : results/${m}/model.obj` : `Fichier actif : results/${m}/output.mp4`;
-      }
-
-      if (currentViewerMode === 'video') {
-        setViewerDisplayMode('video');
-      }
-    }
-
-    // Preset Selection
-    let currentPreset = 'chair';
-    function loadPresetImage(preset) {
-      currentPreset = preset;
-      const img = document.getElementById('pg-selected-img');
-      const title = document.getElementById('pg-selected-title');
-      const status = document.getElementById('pg-selected-status');
-
-      ['chair', 'chair2', 'lego'].forEach(p => {
-        const b = document.getElementById(`preset-btn-${p}`);
-        b.className = "p-2 rounded-xl border border-slate-800 bg-slate-950 hover:border-slate-700 flex flex-col items-center space-y-1.5 transition-all";
-      });
-      document.getElementById(`preset-btn-${preset}`).className = "p-2 rounded-xl border border-sky-500 bg-sky-500/10 flex flex-col items-center space-y-1.5 transition-all";
-
-      if (preset === 'chair') {
-        img.src = "inputs/input_test.jpg";
-        title.textContent = "web_app/inputs/input_test.jpg";
-        status.textContent = "Image de test officielle Chaise SRN (128x128)";
-      } else if (preset === 'chair2') {
-        img.src = "inputs/input_test.jpg";
-        title.textContent = "Fauteuil de bureau 3D";
-        status.textContent = "Prêt pour segmentation Bria-RMBG 2.0";
-      } else {
-        img.src = "inputs/input_test.jpg";
-        title.textContent = "Lego Bulldozer (Scène synthétique)";
-        status.textContent = "Compatible NeRF / LRM";
-      }
-    }
-
-    // Upload custom image
-    function handleImageUpload(e) {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          document.getElementById('pg-selected-img').src = evt.target.result;
-          document.getElementById('pg-selected-title').textContent = file.name;
-          document.getElementById('pg-selected-status').textContent = `Fichier enregistré (${(file.size / 1024).toFixed(1)} Ko) - Prêt pour inférence`;
-        };
-        reader.readAsDataURL(file);
-      }
-    }
-
-    // Launch 3D Generation Simulation
-    function runInferenceSimulation() {
-      const loader = document.getElementById('pg-loader');
-      const loaderTitle = document.getElementById('pg-loader-title');
-      const loaderText = document.getElementById('pg-loader-text');
-      const progressBar = document.getElementById('pg-progress-bar');
-      const badgeText = document.getElementById('pg-canvas-badge-text');
-      const resModelName = document.getElementById('res-model-name');
-      const resTime = document.getElementById('res-time');
-      const resDesc = document.getElementById('res-desc');
-      const resFiles = document.getElementById('res-files');
-      const resPipelineInfo = document.getElementById('res-pipeline-info');
-      const videoElem = document.getElementById('pg-render-video');
-
-      loader.classList.remove('hidden');
-      progressBar.style.width = '10%';
-
-      if (selectedModel === 'lrm') {
-        loaderTitle.textContent = "Exécution : scripts/run_lrm_inference.py...";
-        loaderText.textContent = "1. Détourage Bria-RMBG 2.0 ONNX sur l'image fournie";
-
-        setTimeout(() => {
-          progressBar.style.width = '55%';
-          loaderText.textContent = "2. ViT DINO Encoder ⟶ Triplane NeRF (XY, XZ, YZ)";
-        }, 300);
-
-        setTimeout(() => {
-          progressBar.style.width = '100%';
-          loaderText.textContent = "3. Marching Cubes 256³ ⟶ Export web_app/results/lrm/";
-        }, 600);
-
-        setTimeout(() => {
-          loader.classList.add('hidden');
-          loadModelFromResults('lrm');
-          
-          badgeText.textContent = "✅ Résultats LRM extraits : model.obj & output.mp4";
-          resModelName.textContent = "LRM / TripoSR (Hong et al. 2023)";
-          resModelName.className = "text-cyan-400 font-bold";
-          resTime.textContent = "Temps : 0.62 s (Inférence directe GPU)";
-          
-          if (resFiles) {
-            resFiles.innerHTML = "• <span class='text-cyan-300 font-bold'>results/lrm/model.obj</span> (Mesh 3D étanche)<br>• <span class='text-sky-300 font-bold'>results/lrm/output.mp4</span> (Vidéo 360° 30fps)";
-          }
-          if (resPipelineInfo) {
-            resPipelineInfo.textContent = "Bria-RMBG 2.0 ⟶ ViT DINO ⟶ Triplane NeRF ⟶ Marching Cubes 256³";
-          }
-          resDesc.textContent = "Succès de la reconstruction instantanée. L'image source a été envoyée au modèle LRM qui a extrait la géométrie 3D et produit un maillage complet sans calibration caméra préalable. Les fichiers sont directement chargés depuis web_app/results/lrm/.";
-
-          // Preload video
-          videoElem.src = "results/lrm/output.mp4";
-          if (currentViewerMode === 'video') videoElem.play();
-        }, 900);
-
-      } else {
-        loaderTitle.textContent = "Exécution : scripts/run_pixelnerf_inference.py...";
-        loaderText.textContent = "1. Extraction Pyramide de Features ResNet-34";
-
-        setTimeout(() => {
-          progressBar.style.width = '50%';
-          loaderText.textContent = "2. Projection spatiale π(X) & Ray Marching...";
-        }, 500);
-
-        setTimeout(() => {
-          progressBar.style.width = '100%';
-          loaderText.textContent = "3. Quadrature Volumique ⟶ Export web_app/results/pixelnerf/";
-        }, 1100);
-
-        setTimeout(() => {
-          loader.classList.add('hidden');
-          loadModelFromResults('pixelnerf');
-          
-          badgeText.textContent = "✅ Résultats pixelNeRF extraits : model.obj & output.mp4";
-          resModelName.textContent = "pixelNeRF (Yu et al. 2021)";
-          resModelName.className = "text-indigo-400 font-bold";
-          resTime.textContent = "Temps : 3 min 12 s (Volume Rendering)";
-
-          if (resFiles) {
-            resFiles.innerHTML = "• <span class='text-indigo-300 font-bold'>results/pixelnerf/model.obj</span> (Volume discrétisé)<br>• <span class='text-sky-300 font-bold'>results/pixelnerf/output.mp4</span> (Vidéo orbitale 128px)";
-          }
-          if (resPipelineInfo) {
-            resPipelineInfo.textContent = "ResNet-34 Feature Pyramid ⟶ Spatial Projection π(X) ⟶ Volume Rendering";
-          }
-          resDesc.textContent = "Conditionnement spatialisé via ResNet-34 sur ShapeNet 128px. L'image d'entrée a été projetée le long des rayons pour prédire densité et couleur. Le résultat et la vidéo ont été extraits depuis web_app/results/pixelnerf/.";
-
-          videoElem.src = "results/pixelnerf/output.mp4";
-          if (currentViewerMode === 'video') videoElem.play();
-        }, 1600);
-      }
-    }
   </script>
 </body>
 </html>

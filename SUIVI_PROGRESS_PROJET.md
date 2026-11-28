@@ -1,129 +1,77 @@
-# Tableau de Bord & Suivi d'Avancement du Projet (Master M2I - Vision & 3D)
+# État du projet — 28 novembre 2026
 
-> **Projet :** De la 2D à la 3D : Étude Comparative et Évolution des Champs de Radiance Neuronaux (NeRF, pixelNeRF & LRM)  
-> **Binôme :** 
-> - **Toi (Membre 1) :** NeRF classique & pixelNeRF
-> - **Samir (Membre 2) :** LRM (Large Reconstruction Model) / TripoSR
-> **Date de mise à jour :** 23 Novembre 2026
+## Résumé
 
----
+Les trois volets disposent d'un notebook et de rendus d'exemple. Le projet inclut maintenant des scripts d'inférence réels pour TripoSR et pixelNeRF, ainsi qu'un calculateur commun PSNR/SSIM/LPIPS. Les instructions d'exécution et les limites expérimentales sont dans [`docs/EXECUTION.md`](docs/EXECUTION.md).
 
-## 1. Vue d'Ensemble & Synthèse Théorique des 3 Modèles
+Le dépôt ne contient pas de benchmark quantitatif commun aux trois méthodes : les images de référence et les prédictions appariées sont absentes. Les résultats doivent donc être présentés comme trois démonstrations et non comme un classement direct.
 
-Ce projet retrace le saut de paradigme scientifique majeur de la vision par ordinateur entre 2020 et 2024 :
+## Préparation à la soutenance
 
-```mermaid
-flowchart LR
-    A["NeRF (2020)\nOptimisation par scène\n(Dizaines de vues + COLMAP)"] --> B["pixelNeRF (2021)\nGénéralisation Few-Shot\n(CNN ResNet + Conditionnement)"]
-    B --> C["LRM / TripoSR (2023-2024)\nModèle Fondation Instantané\n(Vision Transformer + Triplane)"]
+**État : base solide pour une soutenance exploratoire, mais vérifications finales nécessaires avant de la considérer prête.** La présentation doit annoncer clairement que les expériences utilisent des protocoles différents et ne constituent pas un classement quantitatif commun.
+
+### Limites à présenter explicitement
+
+- Seul Nerfacto dispose de métriques quantitatives enregistrées. Ces scores proviennent de son évaluation sur Lego et ne se comparent pas directement aux rendus pixelNeRF ou TripoSR.
+- pixelNeRF est démontré sur une scène du dataset SRN Chairs, avec des poses caméra connues; ce n'est pas une inférence sur une photo arbitraire *in-the-wild*.
+- Le dépôt exécute TripoSR. LRM (Hong et al.) est une référence théorique distincte et n'est pas le modèle utilisé pour les résultats TripoSR.
+- La galerie web est une page statique de résultats pré-calculés. Les OBJ affichés dans l'interface sont schématiques et ne doivent pas être présentés comme des reconstructions issues des modèles.
+- Les temps d'inférence ne sont pas mesurés avec un protocole reproductible commun.
+
+### Vérifications à faire avant la présentation
+
+- Ouvrir l'interface web et confirmer que la navigation et la page « Métriques & Benchmark » s'affichent correctement après les dernières modifications.
+- Parcourir les notebooks et relire les vidéos et fichiers de résultats qui seront montrés; confirmer la provenance de chaque artefact.
+- Harmoniser les diapositives et le rapport avec les limites ci-dessus, en distinguant Nerfacto de NeRF original et TripoSR de LRM.
+- Préparer une explication orale des métriques disponibles, des différences de protocole et de l'absence de benchmark quantitatif commun.
+
+La soutenance peut présenter le projet comme une **étude comparative exploratoire et qualitative** après ces vérifications. Ne pas revendiquer un classement mesuré entre les trois méthodes tant que des vues cibles et vérités terrain appariées ne sont pas disponibles.
+
+## État des volets
+
+| Volet | Artefacts présents | Portée vérifiable |
+|---|---|---|
+| NeRF / Nerfacto | Notebook Lego 30k, checkpoint local ignoré par Git, métriques JSON et rendus | PSNR 17.7616 ± 3.1408 dB, SSIM 0.7696 ± 0.0491, LPIPS 0.1299 ± 0.0960 dans l'évaluation Nerfstudio enregistrée |
+| pixelNeRF | Notebook, vidéo SRN Chairs, image de vue source et lanceur de l'évaluateur officiel | Démonstration sur une scène SRN avec poses caméra connues; pas une photo arbitraire in-the-wild |
+| TripoSR | Notebook d'inférence exécuté, vidéo, mesh notebook et lanceur CLI | Inférence image-vers-3D avec prétraitement optionnel; durée reproductible à mesurer sur l'environnement cible |
+| Galerie web | Page statique, vidéos et OBJ d'illustration | Lecture des rendus enregistrés; aucun modèle n'est appelé depuis le navigateur. Les OBJ web sont schématiques. |
+| Mesures communes | `src/common/metrics.py` | Calcul par paires de PSNR, SSIM et LPIPS si des dossiers d'images alignées sont fournis |
+
+## Modèles et protocoles
+
+- L'expérience NeRF du dépôt utilise **Nerfacto**, une méthode de Nerfstudio inspirée de NeRF, sur le dataset synthétique Lego. Elle ne constitue pas une reproduction de l'article original de Mildenhall et n'utilise pas COLMAP dans cette expérience.
+- pixelNeRF utilise le dépôt et le checkpoint officiels sur SRN Chairs. Son évaluateur exige des caméras calibrées du dataset; une image libre ne suffit pas.
+- **LRM (Hong et al.) et TripoSR sont des modèles distincts.** Ce dépôt exécute TripoSR; LRM sert de référence théorique.
+
+## Commandes principales
+
+TripoSR (après installation des dépendances du dépôt officiel amont) :
+
+```bash
+python web_app/models_inference/run_triposr_inference.py \
+  --repo /chemin/vers/TripoSR \
+  --input web_app/inputs/input_test.jpg \
+  --output-dir outputs/lrm_renders \
+  --device auto
 ```
 
-| Critère | 1. NeRF (Mildenhall 2020) | 2. pixelNeRF (Yu 2021) | 3. LRM / TripoSR (Hong 2023) |
-| :--- | :--- | :--- | :--- |
-| **Type d'apprentissage** | Optimisation par scène (*Per-scene optimization*) | Entraîné sur dataset multi-scènes (ShapeNet) | Modèle fondation pré-entraîné à grande échelle |
-| **Entrées requises** | ~50 à 100 images denses + Poses de caméra ($R, t$) | 1 à 3 images + calibration | **1 seule image non calibrée (*in-the-wild*)** |
-| **Temps de reconstruction** | 15 à 45 minutes d'entraînement par scène | Quelques secondes à minutes | **< 1 seconde (Inférence directe)** |
-| **Architecture clé** | MLP profond (Positional Encoding) | ResNet-34 (CNN) + MLP conditionné | ViT DINO + Transformer Image-to-Triplane |
-| **Représentation 3D** | Champ implicite continu $(\mathbf{x}, \mathbf{d}) \rightarrow (\mathbf{c}, \sigma)$ | Volume implicite aligné aux pixels | Triplane NeRF explicite/implicite + Mesh (.obj/.glb) |
+pixelNeRF (après préparation du checkpoint et dataset SRN Chairs) :
 
----
+```bash
+python web_app/models_inference/run_pixelnerf_inference.py \
+  --data-dir /chemin/vers/srn/chairs \
+  --scene-index 0 --source-view 64 --gpu-id 0
+```
 
-## 2. Suivi Détaillé : Toi (Membre 1 - NeRF & pixelNeRF)
+Calcul de métriques à partir de paires portant les mêmes noms et dimensions :
 
-### 2.1. Tâche 1 : NeRF Classique (Nerfacto - Entraînement From Scratch)
-- **Objectif :** Entraîner le modèle de zéro (*from scratch*) sur la scène Lego pour illustrer le principe d'optimisation continue par scène (Mildenhall 2020).
-- **Fichiers associés & Rangements :**
-  - **Notebook officiel NeRF :** [`notebooks/01_nerf_lego_30k_complete.ipynb`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/notebooks/01_nerf_lego_30k_complete.ipynb)
-  - **Checkpoints sauvegardés :** [`models/nerf_checkpoints/lego_30000/`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/models/nerf_checkpoints/lego_30000/)
-    - Poids finaux : `step-000029999.ckpt` (242 Mo)
-    - Fichier de configuration : `config.yml`
-    - Tenseurs d'événements Tensorboard : `events.out.tfevents...`
-  - **Métriques quantitatives officielles :** [`outputs/benchmark_results/metrics_30000.json`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/outputs/benchmark_results/metrics_30000.json)
-    - PSNR : **17.76 dB** | SSIM : **0.77** | LPIPS : **0.13**
-  - **Vidéos disponibles :** [`results_renders/`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/results_renders/)
-    - `lego_5000_spiral.mp4` / `lego_5000_spiral_hd.mp4` (Rendus à 5 000 itérations)
-    - Note : Le rendu vidéo 30k sera régénéré ultérieurement avec un camera-path adapté. Le checkpoint et les métriques sont déjà parfaitement sécurisés.
-- **Statut NeRF :** **Entraînement 30k terminé & métriques validées ✅ (Mis en pause pour la vidéo finale)**.
+```bash
+python src/common/metrics.py \
+  --ground-truth data/benchmark_samples/ground_truth \
+  --predictions outputs/benchmark_samples/predictions \
+  --output outputs/benchmark_results/paired_metrics.json
+```
 
-### 2.2. Tâche 2 : pixelNeRF (Inférence avec Poids Pré-entraînés)
-- **Objectif :** Démontrer la généralisation sans ré-optimisation à partir d'une seule image 2D grâce au conditionnement spatial (Yu 2021).
-- **Méthode retenue :** Inférence directe avec les poids officiels pré-entraînés sur ShapeNet SRN Chairs (`srn_chair`).
-- **Fichiers associés :**
-  - **Notebook officiel pixelNeRF :** [`notebooks/02_pixelnerf_inference.ipynb`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/notebooks/02_pixelnerf_inference.ipynb)
-  - Guide technique complet : [`docs/roadmaps/pixelnerf_guide_et_suivi.md`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/docs/roadmaps/pixelnerf_guide_et_suivi.md)
-  - **Résultats rapatriés de Google Drive :**
-    - Dossier source : [`pixelnerf_results/`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/pixelnerf_results/)
-    - Vidéo 3D générée : [`results_renders/pixelnerf_chair_1view.mp4`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/results_renders/pixelnerf_chair_1view.mp4)
-    - Image d'entrée 2D source : [`results_renders/pixelnerf_chair_1view_input.jpg`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/results_renders/pixelnerf_chair_1view_input.jpg)
-- **Analyse critique de la qualité :**
-  - Résolution native SRN : $128 \times 128$ pixels.
-  - La reconstruction à 1 vue (`P=64`) montre la forme globale de la chaise et son assise, mais présente des bords flous sur la face arrière (hallucination géométrique normale en l'absence d'information de profondeur).
-  - Piste d'amélioration testée : conditionnement multi-vues (`-P '64 104'`).
-- **Statut pixelNeRF :** **Inférence Single-View TERMINÉE & validée ✅**
+## Pour établir un benchmark commun
 
----
-
-## 3. Suivi Détaillé : Samir (Membre 2 - LRM / TripoSR)
-
-### 3.1. Tâche : LRM / TripoSR (Large Reconstruction Model)
-- **Objectif :** Démontrer l'état de l'art actuel de la reconstruction monoculaire instantanée par Transformer.
-- **Fichiers associés :**
-  - **Notebook officiel Samir :** [`notebooks/03_lrm_triposr_inference.ipynb`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/notebooks/03_lrm_triposr_inference.ipynb)
-  - Vidéo 3D de rotation générée : [`results_renders/lrm_triposr_render.mp4`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/results_renders/lrm_triposr_render.mp4)
-  - Architecture utilisée : `stabilityai/TripoSR` (DINO ViT + Image-to-Triplane + Marching Cubes $256^3$)
-  - Prétraitement : `rembg` (Bria-RMBG 2.0 ONNX) + redimensionnement 0.85
-- **Statut Samir :** **TERMINÉ & VALIDÉ ✅**
-- **Résultats obtenus :** Inférence monoculaire en **~0.6 seconde**, vidéo 360° fluide et export de maillage 3D `.obj`.
-
----
-
-## 4. Protocole de Benchmark Commun (Convergence des Travaux)
-
-Le tableau comparatif complet validé pour la soutenance et le rapport de Master :
-
-| Métrique / Critère | 1. NeRF (Toi) | 2. pixelNeRF (Toi) | 3. LRM / TripoSR (Samir) |
-| :--- | :--- | :--- | :--- |
-| **Nombre d'images d'entrée** | ~100 vues (Dense) | 1 vue (Monoculaire) | **1 vue (Monoculaire)** |
-| **Calibration requise ?** | Oui (COLMAP SfM obligatoire) | Poses relatives d'entraînement | **Non (Totalement in-the-wild)** |
-| **Temps de calcul total** | ~15 min (entraînement GPU) | ~3 min (volume rendering) | **~0.6 s (inférence directe)** |
-| **Résolution native** | $800 \times 800$ | $128 \times 128$ (SRN) | Haute résolution ($512^2$) / Mesh $256^3$ |
-| **Qualité visuelle** | PSNR: **17.76 dB** / SSIM: **0.77** | Silhouette globale, bords flous | Géométrie 3D nette, étanche et instantanée |
-| **Représentation finale** | Densité volumique continue | Densité volumique continue | **NeRF Triplane + Mesh 3D (.obj)** |
-
-- **Rapport de projet complet rédigé :** [`reports/RAPPORT_PROJET_2D_TO_3D.md`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/reports/RAPPORT_PROJET_2D_TO_3D.md) (100% complété pour les 3 modèles NeRF, pixelNeRF et LRM).
-
----
-
-## 5. Journal des Mises à Jour & Historique
-
-- **16-17 Nov 2026 :** Validation de l'environnement Colab GPU T4. Entraînement NeRF (Nerfacto) sur Lego à 5 000 itérations. Export de `lego_5000_spiral.mp4` et `lego_5000_spiral_hd.mp4`.
-- **23-24 Nov 2026 :** Création du notebook NeRF 30k complet (`01_nerf_lego_30k_complete.ipynb`), résolution des quotas GPU et correction de sécurité PyTorch (`TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1`).
-- **25 Nov 2026 :** 
-  - Restructuration propre du projet en architecture standard MLOps (`notebooks/`, `docs/`, `repos_reference/`, `results_renders/`).
-  - **Validation complète de la phase Membre 1 (NeRF & pixelNeRF)** :
-    - NeRF entraîné à 30 000 itérations (checkpoint sauvegardé dans `models/nerf_checkpoints/lego_30000/`, métriques officielles PSNR: 17.76 dB / SSIM: 0.77 enregistrées).
-    - pixelNeRF validé en inférence monoculaire 1-vue avec les poids officiels (vidéo `results_renders/pixelnerf_chair_1view.mp4` et image source `results_renders/pixelnerf_chair_1view_input.jpg` sauvegardées).
-  - **Validation complète de la phase Membre 2 (LRM / TripoSR par Samir)** :
-    - Pipeline TripoSR exécuté avec succès avec segmentation Bria-RMBG 2.0.
-    - Vidéo orbitale fluide 30 vues générée : [`results_renders/lrm_triposr_render.mp4`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/results_renders/lrm_triposr_render.mp4).
-    - Export de maillage 3D (.obj) validé via Marching Cubes $256^3$.
-    - Notebook officiel intégré : [`notebooks/03_lrm_triposr_inference.ipynb`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/notebooks/03_lrm_triposr_inference.ipynb).
-  - **PROJET 100% ACHEVÉ :** Rapport complet rédigé et benchmark comparatif finalisé dans [`reports/RAPPORT_PROJET_2D_TO_3D.md`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/reports/RAPPORT_PROJET_2D_TO_3D.md).
-
----
-
-## 6. Prochaines Étapes pour la Reprise (Quand Samir termine sa phase)
-
-Dès que Samir livre ses résultats sur LRM / TripoSR, voici la feuille de route exacte pour finaliser le projet :
-
-1. **Rapatrier les livrables de Samir :**
-   - La vidéo 3D de rotation 360° générée par LRM (à placer dans `results_renders/`).
-   - Le maillage 3D extrait au format `.obj` ou `.glb` (à placer dans `outputs/lrm_renders/`).
-   - Le temps d'inférence précis (ex: ~0.6 seconde) et la VRAM consommée.
-2. **Tester LRM sur la même chaise que pixelNeRF :**
-   - Vérifier que Samir a bien testé l'image source commune [`results_renders/pixelnerf_chair_1view_input.jpg`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/results_renders/pixelnerf_chair_1view_input.jpg) pour afficher la comparaison directe dans le rapport.
-3. **Compléter le Rapport Final :**
-   - Remplir la **Section 4 (LRM)** du document [`reports/RAPPORT_PROJET_2D_TO_3D.md`](file:///c:/Users/DELL/Documents/Master/Master_M2I/SEMESTRE%203/Module%202%20-%20Traitement%20d'images/Projet/reports/RAPPORT_PROJET_2D_TO_3D.md).
-   - Compléter la dernière colonne du grand tableau comparatif (Section 5).
-4. **Préparer la Présentation / Soutenance :**
-   - Créer les diapositives de soutenance avec la vidéo NeRF (multi-vues), la vidéo pixelNeRF (1-vue floue) et le rendu/maillage LRM (1-vue instantanée et nette).
+Préparer pour chaque méthode des images de prédiction et de vérité terrain correspondant exactement aux mêmes vues cibles, à la même résolution et au même prétraitement. Pour évaluer les maillages, fournir aussi un protocole géométrique distinct (alignement, unités, métriques de surface et gestion des zones inconnues). Tant que ces données n'existent pas, ne pas reporter de score ou classement pixelNeRF/TripoSR dans le rapport.
