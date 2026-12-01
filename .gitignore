@@ -19,11 +19,7 @@ __pycache__/
 .DS_Store
 
 # rapport & latex
-.tex
-.bib
-.pdf
-.ps1
-.obj
+reports/rapport_complet/
 
 # Fichiers intermédiaires de compilation LaTeX
 *.aux

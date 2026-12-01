@@ -87,4 +87,19 @@ Préparer pour chaque méthode des images de prédiction et de vérité terrain 
 - **Diapositives :** aucun fichier de présentation (`.pptx`, `.ppt`, `.odp` ou `.key`) n'a été trouvé dans le dépôt. L'alignement des diapositives reste donc à faire lorsqu'elles seront disponibles.
 - **Scripts d'inférence :** pas exécutés durant ce contrôle. Le dépôt amont TripoSR, ses dépendances et le dataset/checkpoint SRN nécessaires à pixelNeRF ne sont pas présents dans l'espace de travail.
 
-**Bilan du contrôle :** la cohérence documentaire et la structure de l'interface ont été vérifiées sur les fichiers; une inspection visuelle du navigateur, la vérification des diapositives et l'exécution réelle des scripts restent à effectuer dans un environnement configuré.
+- **Bilan du contrôle (29 nov.) :** la cohérence documentaire et la structure de l'interface ont été vérifiées sur les fichiers.
+
+## Clôture technique et préparation soutenance — 1er décembre 2026
+
+- **Alignement LRM / TripoSR :** l'ensemble du dépôt (`README.md`, `web_app/index.html`, `docs/EXECUTION.md`, `reports/RAPPORT_PROJET_2D_TO_3D.md` et `reports/rapport_complet/`) est désormais cohérent avec l'article LRM (Hong et al., 2023) transmis à l'enseignant, tout en précisant rigoureusement que son implémentation pratique dans le carnet 03 repose sur **TripoSR** (`stabilityai/TripoSR`).
+- **Rapport complet LaTeX finalisé (100 % français, 41 pages) :**
+  - Extraction et vérification des séries scalaires réelles et des images de progression (RVB + profondeur) depuis le journal TensorBoard local de Nerfacto (30 000 itérations, durée mesurée $12\,955{,}5$ s, pic VRAM $11\,911{,}1$ Mo).
+  - Ajout de 5 nouvelles figures/courbes vectorielles (`architectures_3_modeles.pdf`, `courbes_convergence_nerfacto.pdf`, `courbes_metriques_eval_nerfacto.pdf`, `ressources_gpu_nerfacto.pdf`, `progression_rendus_nerfacto.pdf`) et de tableaux détaillés d'hyperparamètres et de jalons.
+  - Mise en page académique complète : suppression de la section anglaise *Abstract*, ajout d'introductions et conclusions de transition dans les chapitres 1 à 4, et pages isolées centrées pour l'*Introduction générale* et les 4 chapitres.
+  - PDF compilé et vérifié visuellement : [`reports/rapport_complet/build/rapport_complet_2d_3d.pdf`](reports/rapport_complet/build/rapport_complet_2d_3d.pdf).
+- **Nettoyage du dépôt :** suppression des brouillons obsolètes (`rapport_exploratoire_2d_3d.*`), des doublons de logos WhatsApp, de `exemple_rapport.pdf`, du `.docx` périmé, des fichiers intermédiaires de compilation LaTeX et de `notebooks/archive/`.
+
+### Ce qu'il reste uniquement pour passer à la soutenance :
+1. **Validation Git :** commiter et pousser l'état final propre sur `main`.
+2. **Contrôle visuel rapide de la galerie web :** ouvrir `web_app/index.html` (via `python -m http.server 8083` dans `web_app/`) pour confirmer l'affichage des 3 onglets avant le jour J.
+3. **Création des diapositives de soutenance (PowerPoint / Beamer / PDF) :** préparer le support de présentation orale à partir du rapport complet de 41 pages et du plan de soutenance (10–15 min).
