@@ -29,3 +29,6 @@ reports/rapport_complet/
 *.lot
 *.toc
 *.log
+
+# Rapport LaTeX complet conservé en local uniquement (seuls les .md de reports/ sont poussés sur GitHub)
+reports/rapport_complet/
