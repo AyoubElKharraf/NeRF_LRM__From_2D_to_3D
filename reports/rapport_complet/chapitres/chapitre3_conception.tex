@@ -1,0 +1,78 @@
+\chapter{Conception du système}
+
+\section*{Introduction}
+Ce troisième chapitre traduit les besoins méthodologiques précédents en une architecture logicielle concrète et maintenable. Il explique comment les environnements incompatibles des trois modèles ont été isolés en modules distincts, recense les exigences fonctionnelles et qualitatives du dépôt, et décrit la circulation des données depuis les carnets d'expérimentation jusqu'à l'interface web statique de soutenance.
+
+\section{Architecture logicielle modulaire}
+L'architecture du dépôt sépare clairement l'expérimentation sur processeur graphique, les adaptateurs d'inférence en ligne de commande, le calculateur commun de métriques, le stockage des artefacts et la galerie de présentation. Cette séparation modulaire répond à une contrainte logicielle forte : Nerfstudio, le dépôt historique pixelNeRF et TripoSR reposent sur des versions incompatibles de PyTorch et des bibliothèques tierces. Aucun environnement Python unique ne force donc leur cohabitation.
+
+Le système s'articule autour de quatre blocs fonctionnels (figure~\ref{fig:architecture-logicielle}) et d'une organisation normalisée des répertoires (tableau~\ref{tab:artefacts-modules}). Les carnets d'exécution orchestrent les expériences principales ; les scripts d'adaptation \code{run\_pixelnerf\_inference.py} et \code{run\_triposr\_inference.py} encapsulent l'appel aux dépôts amont ; le calculateur \code{src/common/metrics.py} évalue des paires d'images alignées ; et la page \code{web\_app/index.html} assure la présentation claire des résultats pré-calculés.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.98\textwidth]{architecture_logicielle.pdf}
+  \caption{Architecture logicielle du dépôt et séparation entre calcul, évaluation et visualisation.}
+  \label{fig:architecture-logicielle}
+  \source{lecture de \code{web\_app/index.html}, des adaptateurs d'inférence, du calculateur de métriques et des répertoires d'artefacts.}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Cartographie des modules logiciels et artefacts du dépôt.}
+\label{tab:artefacts-modules}
+\begin{tabularx}{\textwidth}{p{52mm}p{36mm}Y}
+\toprule
+Composant / Dossier & Rôle principal & Entrées et sorties gérées \\
+\midrule
+\code{notebooks/01\_*.ipynb} & Entraînement NeRF (Nerfacto) & Jeu Lego $\to$ point de sauvegarde, JSON et vidéo \\
+\code{notebooks/02\_*.ipynb} & Inférence pixelNeRF & Jeu SRN Chairs $\to$ vidéo orbitale MP4 \\
+\code{notebooks/03\_*.ipynb} & Inférence LRM (TripoSR) & Image détourée $\to$ vidéo orbitale et maillage OBJ \\
+\code{web\_app/models\_inference/} & Adaptateurs CLI reproductibles & Paramètres utilisateur $\to$ rendus et \code{run\_metadata.json} \\
+\code{src/common/metrics.py} & Calculateur PSNR, SSIM, LPIPS & Paires RVB alignées $\to$ rapport JSON détaillé \\
+\code{web\_app/index.html} & Galerie statique de soutenance & Médias pré-calculés $\to$ consultation multi-onglets \\
+\code{models/nerf\_checkpoints/} & Stockage local volumineux & Point de sauvegarde ($243$ Mo) et journal TensorBoard ($175{,}5$ Mo) \\
+\bottomrule
+\end{tabularx}
+\source{arborescence vérifiée du dépôt du projet.}
+\end{table}
+
+\section{Exigences fonctionnelles et de qualité}
+Le tableau~\ref{tab:exigences} recense les fonctions effectivement implémentées et vérifiées dans l'état actuel du dépôt, en distinguant les modules disponibles dans le navigateur des scripts nécessitant des ressources externes.
+
+\begin{longtable}{p{12mm}p{38mm}p{67mm}p{25mm}}
+\caption{Exigences fonctionnelles et niveau de réalisation observé.}\label{tab:exigences}\\
+\toprule
+ID & Fonction & Critère de vérification & État \\
+\midrule
+\endfirsthead
+\toprule
+ID & Fonction & Critère de vérification & État \\
+\midrule
+\endhead
+F1 & Naviguer dans la galerie & Onglets statiques pour vue d'ensemble, modèles et métriques & Réalisé \\
+F2 & Consulter les rendus & Lecture des vidéos enregistrées et affichage des illustrations locales & Réalisé \\
+F3 & Expliquer les métriques & Présentation structurée de PSNR, SSIM et LPIPS & Réalisé \\
+F4 & Préparer une inférence pixelNeRF & Adaptateur officiel exigeant le dépôt, les poids et le jeu SRN & Script présent \\
+F5 & Préparer une inférence LRM / TripoSR & Adaptateur TripoSR avec détourage, appareil, vues et maillage & Script présent \\
+F6 & Calculer des scores appariés & Contrôle strict des noms et dimensions RVB ; sortie JSON & Réalisé \\
+F7 & Exécuter les modèles depuis le web & Exécution GPU directe à la volée depuis l'interface HTML & Hors périmètre \\
+\bottomrule
+\end{longtable}
+
+Sur le plan de la qualité logicielle, la traçabilité impose de rattacher chaque résultat à sa source exacte (fichier de configuration, script ou carnet d'exécution). La maintenabilité est assurée par l'isolation des adaptateurs et par l'absence d'installation cachée lors de leur lancement. Enfin, la galerie web ne cherche pas à simuler un serveur d'inférence : elle constitue une interface de médiation claire et honnête pour la soutenance.
+
+\section{Flux de données et conception de l'interface web}
+La circulation des données suit six étapes normalisées : (1) sélection des données d'entrée et des poses lorsque le modèle l'exige, (2) prétraitement conforme aux attentes de la méthode (détourage alpha et centrage pour LRM / TripoSR), (3) entraînement ou inférence dans l'environnement dédié, (4) archivage des vidéos, maillages, journaux et métadonnées, (5) évaluation quantitative sur paires alignées, et (6) intégration dans la galerie statique.
+
+La page \code{web\_app/index.html} est structurée autour de trois onglets complémentaires :
+\begin{itemize}
+  \item \textbf{Vue d'ensemble :} frise chronologique de l'évolution (2020 à 2024) et tableau comparatif synthétique des trois approches ;
+  \item \textbf{Les 3 Modèles :} présentation mathématique et architecturale détaillée de NeRF (Nerfacto), pixelNeRF et LRM (implémenté via TripoSR), accompagnée de leurs lecteurs vidéo respectifs ;
+  \item \textbf{Métriques \& Banc d'essai :} rappel des limites méthodologiques de comparaison, scores Nerfacto enregistrés et explication pédagogique complète des trois métriques d'image.
+\end{itemize}
+
+\section{Répartition des responsabilités}
+Les travaux du binôme sont répartis entre \textbf{ELKHARRAF Ayoub}, responsable des volets \terme{NeRF / Nerfacto} et \terme{pixelNeRF}, et \textbf{OUHMMOU Samir}, responsable du volet \terme{LRM} (implémenté expérimentalement via \terme{TripoSR}). L'intégration documentaire, la création du calculateur commun et la consolidation du rapport ont été menées de manière coordonnée sans transférer artificiellement les résultats d'une branche vers une autre.
+
+\section*{Conclusion}
+Ce chapitre a présenté la séparation modulaire retenue entre carnets d'expérimentation, adaptateurs d'inférence, calculateur de métriques et galerie web de présentation, garantissant la traçabilité de chaque artefact sans mélanger des dépendances incompatibles. Le chapitre suivant expose les résultats expérimentaux obtenus : il analyse les courbes de convergence et le suivi matériel extraits du journal TensorBoard de Nerfacto, commente les rendus visuels des trois approches et discute les limites de validité.

@@ -1,5 +1,7 @@
 # État du projet — 28 novembre 2026
 
+> Vérification complémentaire effectuée le 29 novembre 2026; voir « Contrôle des livrables » ci-dessous.
+
 ## Résumé
 
 Les trois volets disposent d'un notebook et de rendus d'exemple. Le projet inclut maintenant des scripts d'inférence réels pour TripoSR et pixelNeRF, ainsi qu'un calculateur commun PSNR/SSIM/LPIPS. Les instructions d'exécution et les limites expérimentales sont dans [`docs/EXECUTION.md`](docs/EXECUTION.md).
@@ -12,9 +14,9 @@ Le dépôt ne contient pas de benchmark quantitatif commun aux trois méthodes :
 
 ### Limites à présenter explicitement
 
-- Seul Nerfacto dispose de métriques quantitatives enregistrées. Ces scores proviennent de son évaluation sur Lego et ne se comparent pas directement aux rendus pixelNeRF ou TripoSR.
+- Seul Nerfacto dispose de métriques quantitatives enregistrées. Ces scores proviennent de son évaluation sur Lego et ne se comparent pas directement aux rendus pixelNeRF ou LRM (TripoSR).
 - pixelNeRF est démontré sur une scène du dataset SRN Chairs, avec des poses caméra connues; ce n'est pas une inférence sur une photo arbitraire *in-the-wild*.
-- Le dépôt exécute TripoSR. LRM (Hong et al.) est une référence théorique distincte et n'est pas le modèle utilisé pour les résultats TripoSR.
+- Le troisième volet étudie le concept **LRM (Hong et al., 2023)** et s'appuie pratiquement sur l'implémentation open-source **TripoSR** (même paradigme Transformer → Triplane).
 - La galerie web est une page statique de résultats pré-calculés. Les OBJ affichés dans l'interface sont schématiques et ne doivent pas être présentés comme des reconstructions issues des modèles.
 - Les temps d'inférence ne sont pas mesurés avec un protocole reproductible commun.
 
@@ -22,7 +24,7 @@ Le dépôt ne contient pas de benchmark quantitatif commun aux trois méthodes :
 
 - Ouvrir l'interface web et confirmer que la navigation et la page « Métriques & Benchmark » s'affichent correctement après les dernières modifications.
 - Parcourir les notebooks et relire les vidéos et fichiers de résultats qui seront montrés; confirmer la provenance de chaque artefact.
-- Harmoniser les diapositives et le rapport avec les limites ci-dessus, en distinguant Nerfacto de NeRF original et TripoSR de LRM.
+- Harmoniser les diapositives et le rapport avec les limites ci-dessus, en précisant Nerfacto (variante NeRF) et TripoSR (implémentation open-source du paradigme LRM).
 - Préparer une explication orale des métriques disponibles, des différences de protocole et de l'absence de benchmark quantitatif commun.
 
 La soutenance peut présenter le projet comme une **étude comparative exploratoire et qualitative** après ces vérifications. Ne pas revendiquer un classement mesuré entre les trois méthodes tant que des vues cibles et vérités terrain appariées ne sont pas disponibles.
@@ -33,7 +35,7 @@ La soutenance peut présenter le projet comme une **étude comparative explorato
 |---|---|---|
 | NeRF / Nerfacto | Notebook Lego 30k, checkpoint local ignoré par Git, métriques JSON et rendus | PSNR 17.7616 ± 3.1408 dB, SSIM 0.7696 ± 0.0491, LPIPS 0.1299 ± 0.0960 dans l'évaluation Nerfstudio enregistrée |
 | pixelNeRF | Notebook, vidéo SRN Chairs, image de vue source et lanceur de l'évaluateur officiel | Démonstration sur une scène SRN avec poses caméra connues; pas une photo arbitraire in-the-wild |
-| TripoSR | Notebook d'inférence exécuté, vidéo, mesh notebook et lanceur CLI | Inférence image-vers-3D avec prétraitement optionnel; durée reproductible à mesurer sur l'environnement cible |
+| LRM / TripoSR | Notebook d'inférence exécuté, vidéo, mesh notebook et lanceur CLI | Inférence image-vers-3D basée sur le paradigme LRM (implémenté via TripoSR) avec prétraitement optionnel; durée reproductible à mesurer sur l'environnement cible |
 | Galerie web | Page statique, vidéos et OBJ d'illustration | Lecture des rendus enregistrés; aucun modèle n'est appelé depuis le navigateur. Les OBJ web sont schématiques. |
 | Mesures communes | `src/common/metrics.py` | Calcul par paires de PSNR, SSIM et LPIPS si des dossiers d'images alignées sont fournis |
 
@@ -41,7 +43,7 @@ La soutenance peut présenter le projet comme une **étude comparative explorato
 
 - L'expérience NeRF du dépôt utilise **Nerfacto**, une méthode de Nerfstudio inspirée de NeRF, sur le dataset synthétique Lego. Elle ne constitue pas une reproduction de l'article original de Mildenhall et n'utilise pas COLMAP dans cette expérience.
 - pixelNeRF utilise le dépôt et le checkpoint officiels sur SRN Chairs. Son évaluateur exige des caméras calibrées du dataset; une image libre ne suffit pas.
-- **LRM (Hong et al.) et TripoSR sont des modèles distincts.** Ce dépôt exécute TripoSR; LRM sert de référence théorique.
+- **Paradigme LRM et implémentation TripoSR :** Le concept de référence du 3ᵉ volet est **LRM (Hong et al., 2023)** (Vision Transformer → Triplane-NeRF); le code officiel d'Adobe n'étant pas ouvert, le dépôt l'expérimente via **TripoSR**, un modèle open-source de la même famille architecturale.
 
 ## Commandes principales
 
@@ -75,3 +77,14 @@ python src/common/metrics.py \
 ## Pour établir un benchmark commun
 
 Préparer pour chaque méthode des images de prédiction et de vérité terrain correspondant exactement aux mêmes vues cibles, à la même résolution et au même prétraitement. Pour évaluer les maillages, fournir aussi un protocole géométrique distinct (alignement, unités, métriques de surface et gestion des zones inconnues). Tant que ces données n'existent pas, ne pas reporter de score ou classement pixelNeRF/TripoSR dans le rapport.
+
+## Contrôle des livrables — 29 novembre 2026
+
+- **Interface web :** inspection statique de `web_app/index.html` confirmant les trois onglets « Vue d'ensemble », « Les 3 Modèles » et « Métriques & Benchmark », l'absence de l'ancienne zone de test et la présence de l'explication détaillée PSNR/SSIM/LPIPS. Le contrôle visuel dans un navigateur reste à faire : le service d'automatisation Windows n'a pas pu démarrer.
+- **Vidéos :** les vidéos pixelNeRF de `pixelnerf_results/visuals/srn_chair/`, `outputs/pixelnerf_renders/`, `results_renders/` et `web_app/` ont des empreintes SHA-256 identiques entre leurs copies. Les copies TripoSR présentes dans `outputs/`, `results_renders/` et `web_app/` ont également des empreintes identiques. Cela confirme les copies, pas à lui seul l'origine du calcul; les notebooks contiennent les commandes d'export correspondantes.
+- **Maillages :** les seuls fichiers OBJ locaux sont `web_app/results/lrm/model.obj` et `web_app/results/pixelnerf/model.obj`. Ce sont des formes schématiques (14 sommets / 11 faces et 12 sommets / 7 faces), pas les maillages exportés des modèles. Leurs commentaires ont été corrigés pour le signaler; leur géométrie n'a pas été modifiée. L'export OBJ de la cellule TripoSR du notebook n'est pas conservé dans le dépôt.
+- **Rapport :** le titre et les passages de cadrage présentent le travail comme une étude exploratoire; ils indiquent l'absence de benchmark contrôlé commun.
+- **Diapositives :** aucun fichier de présentation (`.pptx`, `.ppt`, `.odp` ou `.key`) n'a été trouvé dans le dépôt. L'alignement des diapositives reste donc à faire lorsqu'elles seront disponibles.
+- **Scripts d'inférence :** pas exécutés durant ce contrôle. Le dépôt amont TripoSR, ses dépendances et le dataset/checkpoint SRN nécessaires à pixelNeRF ne sont pas présents dans l'espace de travail.
+
+**Bilan du contrôle :** la cohérence documentaire et la structure de l'interface ont été vérifiées sur les fichiers; une inspection visuelle du navigateur, la vérification des diapositives et l'exécution réelle des scripts restent à effectuer dans un environnement configuré.

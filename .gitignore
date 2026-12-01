@@ -17,3 +17,19 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .DS_Store
+
+# rapport & latex
+.tex
+.bib
+.pdf
+.ps1
+.obj
+
+# Fichiers intermédiaires de compilation LaTeX
+*.aux
+*.bbl
+*.blg
+*.lof
+*.lot
+*.toc
+*.log

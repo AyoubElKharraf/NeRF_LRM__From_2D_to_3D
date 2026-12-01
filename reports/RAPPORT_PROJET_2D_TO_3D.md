@@ -1,5 +1,5 @@
 # Rapport de Projet : De la 2D à la 3D
-## Étude Comparative et Évolution des Champs de Radiance Neuronaux (NeRF, pixelNeRF & LRM)
+## Étude exploratoire de trois approches 2D vers 3D : NeRF (Nerfacto), pixelNeRF et LRM (TripoSR)
 
 **Master M2I — Semestre 3 — Module Traitement d'Images & Vision par Ordinateur**  
 **Binôme :** Membre 1 (NeRF & pixelNeRF) & Samir (LRM / TripoSR)  
@@ -11,14 +11,14 @@
 
 Le passage d'une ou plusieurs projections 2D (images RGB) à une représentation 3D exploitable constitue un **problème inverse mal posé** (*ill-posed inverse problem*). Lors de l'acquisition photographique, l'information de profondeur ($Z$) est projetée et perdue : une infinité de configurations 3D peuvent théoriquement produire la même projection 2D.
 
-Ce projet explore et compare expérimentalement la rupture technologique majeure intervenue entre 2020 et 2024 dans le domaine de la **synthèse de nouvelles vues (*Novel View Synthesis - NVS*)** et de la **reconstruction 3D monoculaire** :
+Ce projet présente trois approches représentatives de la **synthèse de nouvelles vues (*Novel View Synthesis - NVS*)** et de la **reconstruction 3D à partir d'images**. Les expériences sont conduites séparément, sur des jeux de données et avec des protocoles différents; elles illustrent les méthodes, mais ne constituent pas un benchmark contrôlé ni un classement de performances :
 1. **NeRF (Mildenhall et al., ECCV 2020) :** Représentation implicite continue optimisée par descente de gradient sur une scène unique (*per-scene optimization*).
 2. **pixelNeRF (Yu et al., CVPR 2021) :** Généralisation *few-view / single-view* grâce au conditionnement spatial d'un champ de radiance par un encodeur convolutif (ResNet).
-3. **Modèles image-vers-3D (LRM et TripoSR) :** Famille récente de modèles à grande échelle qui prédit une représentation 3D à partir d'une image. LRM (Hong et al., 2023) et TripoSR sont des modèles distincts; l'expérience de ce projet utilise TripoSR.
+3. **LRM (Hong et al., 2023) — implémenté via TripoSR :** Paradigme des grands modèles de reconstruction (*Large Reconstruction Model*) qui prédisent une représentation 3D (Triplane-NeRF) à partir d'une seule image via Vision Transformer. Le code officiel d'Adobe n'étant pas entièrement public, l'expérimentation pratique s'appuie sur **TripoSR** (`stabilityai/TripoSR`), issu de la même famille architecturale.
 
 ---
 
-## 2. Modèle 1 : NeRF Classique (Mildenhall et al., 2020)
+## 2. Nerfacto : méthode de Nerfstudio inspirée de NeRF
 
 ### 2.1. Fondements Mathématiques & Architecture
 NeRF représente une scène 3D statique continue sous la forme d'une fonction continue vectorielle approximée par un Perceptron Multicouche (MLP) :
@@ -77,10 +77,10 @@ Alors que NeRF classique nécessite des dizaines de vues et des heures d'apprent
 
 ---
 
-## 4. Modèle 3 : TripoSR — *Volet Samir*
+## 4. Modèle 3 : LRM (Large Reconstruction Model — Hong et al., 2023) & Implémentation TripoSR — *Volet Samir*
 
-### 4.1. Reconstruction image-vers-3D
-TripoSR est un modèle image-vers-3D publié par Stability AI et VAST. Il partage avec LRM l'approche des représentations triplanes, mais ce n'est pas le modèle LRM de Hong et al.
+### 4.1. Reconstruction image-vers-3D selon le paradigme LRM
+Le troisième axe du projet repose sur le concept **LRM (Hong et al., 2023)** : utiliser un encodeur Vision Transformer et un décodeur Transformer vers une représentation **Triplane-NeRF** ($XY, XZ, YZ$) à grande échelle. Le modèle officiel d'Adobe n'étant pas disponible en open-source complet, l'expérimentation pratique est réalisée avec **TripoSR** (`stabilityai/TripoSR`, Stability AI & VAST), qui met en œuvre ce même paradigme Transformer → Triplane.
 
 1. **Pipeline de Prétraitement Robuste :**
    - Utilisation de la bibliothèque `rembg` (modèle Bria-RMBG 2.0 ONNX) pour la segmentation et le détourage automatique de l'arrière-plan avec masque alpha.
@@ -103,11 +103,11 @@ TripoSR est un modèle image-vers-3D publié par Stability AI et VAST. Il partag
 
 ---
 
-## 5. Synthèse Comparative du Benchmark
+## 5. Mise en perspective des expériences (pas de benchmark commun)
 
-| Propriété / Métrique | 1. Nerfacto (Nerfstudio) | 2. pixelNeRF (Yu 2021) | 3. TripoSR (2024) |
+| Propriété / Métrique | 1. Nerfacto (Nerfstudio) | 2. pixelNeRF (Yu 2021) | 3. LRM (Hong 2023) / TripoSR |
 | :--- | :--- | :--- | :--- |
-| **Auteurs & Date** | Nerfacto (Nerfstudio; inspiré de NeRF) | Yu et al. (CVPR 2021) | Tochilkin et al. (2024) |
+| **Auteurs & Date** | Nerfacto (Nerfstudio; inspiré de NeRF) | Yu et al. (CVPR 2021) | Hong et al. (LRM 2023) / Tochilkin et al. (TripoSR 2024) |
 | **Paradigme d'apprentissage** | Optimisation continue par scène | Modèle conditionné spatialement (CNN) | Modèle pré-entraîné image-vers-3D |
 | **Backbone IA** | Architecture Nerfacto | ResNet + MLP conditionné | Encodeur image + décodeur Transformer et représentation triplane |
 | **Nombre de vues requises** | Images multi-vues calibrées | Une vue source SRN pour cette démonstration | Une image RGB |
@@ -124,6 +124,6 @@ TripoSR est un modèle image-vers-3D publié par Stability AI et VAST. Il partag
 Ce projet illustre l'évolution des représentations de vision 3D entre 2020 et 2024 :
 - D'une approche mathématique purement géométrique mais rigide (NeRF),
 - À l'introduction du conditionnement par apprentissage profond convolutif (pixelNeRF),
-- Jusqu'aux modèles image-vers-3D tels que TripoSR, qui prédisent une forme 3D à partir d'une seule image.
+- Jusqu'aux modèles fondation de la famille **LRM** (expérimentés via **TripoSR**), qui prédisent une forme 3D à partir d'une seule image.
 
-Les expériences réunies ici ne constituent pas un benchmark quantitatif contrôlé entre les trois méthodes : elles utilisent des données, des entrées et des sorties différentes. Seule l'expérience NeRF dispose de métriques quantitatives conservées. Le script commun de métriques permet une future comparaison lorsque des vues cibles appariées auront été préparées pour chaque méthode.
+Cette étude est exploratoire et met en regard trois démonstrations, sans prétendre mesurer quelle méthode est globalement la meilleure. Les expériences utilisent des données, des entrées et des sorties différentes. Seule l'expérience Nerfacto dispose de métriques quantitatives conservées; elles décrivent cette expérience sur Lego uniquement. Une comparaison quantitative commune nécessiterait des vues cibles appariées et un protocole identique pour chaque méthode. Le script de métriques fourni pourra être utilisé lorsque ces données seront disponibles.

@@ -1,0 +1,161 @@
+\chapter{Problématique et cadre scientifique}
+
+\section*{Introduction}
+Ce premier chapitre pose les fondements théoriques et mathématiques indispensables à la compréhension du passage de la 2D à la 3D. Il expose d'abord pourquoi la reconstruction tridimensionnelle à partir d'images constitue un problème inverse mal posé, détaille ensuite les équations du rendu volumique différentiable, puis présente et compare les trois paradigmes étudiés (NeRF / Nerfacto, pixelNeRF et LRM implémenté via TripoSR) avant de définir les métriques d'évaluation d'image.
+
+\section{De la projection bidimensionnelle à l'ambiguïté tridimensionnelle}
+Soit un point de l'espace $\mathbf{X}=(X,Y,Z)$ observé par une caméra de centre optique $\mathbf{o}$. Le processus de projection perspective transforme la géométrie et l'apparence d'une scène tridimensionnelle en intensités lumineuses sur un plan image bidimensionnel. Dans un modèle idéal de caméra à sténopé, les coordonnées projetées $(u, v)$ sont proportionnelles à $X/Z$ et $Y/Z$ : les paramètres intrinsèques déterminent la distance focale et le centre optique, tandis que la matrice extrinsèque (rotation $\mathbf{R}$ et translation $\mathbf{t}$) exprime la pose de la caméra dans le repère de la scène. Cette projection supprime l'information de profondeur absolue et masque les surfaces situées derrière les premiers obstacles visibles.
+
+Le problème inverse consiste à reconstruire une représentation tridimensionnelle cohérente à partir d'une ou de plusieurs photographies. Il est mathématiquement \terme{mal posé} au sens d'Hadamard pour trois raisons principales :
+\begin{enumerate}
+  \item \textbf{Perte de dimensionnalité :} une infinité de configurations géométriques 3D le long d'un même rayon optique peuvent engendrer exactement la même projection 2D.
+  \item \textbf{Zones occultées :} lorsqu'une seule vue est fournie, toute la face arrière de l'objet demeure inobservée et doit être complétée par des connaissances préalables apprises.
+  \item \textbf{Couplage photométrique :} les variations d'intensité sur l'image confondent la géométrie réelle, la réflectance des matériaux (effets spéculaires) et l'éclairage ambiant.
+\end{enumerate}
+
+Une vue unique impose donc l'apprentissage préalable de formes typiques, tandis que l'acquisition de vues multiples accompagnées de poses calibrées réduit fortement l'ambiguïté, à condition que le recouvrement angulaire soit suffisant.
+
+Il importe également de distinguer la \textbf{synthèse de nouvelles vues} (\terme{NVS}) de la \textbf{reconstruction de surface explicite}. Un champ volumique continu peut générer des rendus photoréalistes sous de nouveaux points de vue sans produire immédiatement un maillage polygonal propre. Réciproquement, un maillage explicite (sommets et faces triangulaires) est directement utilisable dans un moteur 3D, mais sa fidélité géométrique ne peut pas être prouvée par une simple vidéo d'orbite sans vérité terrain de surface.
+
+\section{Champ de radiance et rendu volumique différentiable}
+Le modèle NeRF (\terme{Neural Radiance Field}) représente une scène statique comme une fonction continue vectorielle approximée par un perceptron multicouche profond \citep{mildenhall2020} :
+\begin{equation}
+  F_{\Theta}(\mathbf{x},\mathbf{d})=(\sigma,\mathbf{c}),
+  \qquad \mathbf{x}=(x,y,z)\in\mathbb{R}^{3},\quad \mathbf{d}=(\theta,\phi)\in\mathbb{S}^{2}.
+  \label{eq:nerf-fonction}
+\end{equation}
+La densité volumique $\sigma$ exprime la probabilité différentielle qu'un rayon soit intercepté par de la matière au point $\mathbf{x}$ (propriété purement géométrique, indépendante de la direction d'observation), tandis que la couleur émise $\mathbf{c}=(r,g,b)$ dépend de la direction $\mathbf{d}$ afin de modéliser les reflets non lambertiens.
+
+Pour pallier le biais spectral des réseaux neuronaux standards (qui tendent à lisser les détails fins), les coordonnées d'entrée subissent un \textbf{encodage positionnel} harmonique qui les projette dans un espace de dimension supérieure :
+\begin{equation}
+  \gamma(p) = \Big(\sin(2^0\pi p),\,\cos(2^0\pi p),\,\dots,\,\sin(2^{L-1}\pi p),\,\cos(2^{L-1}\pi p)\Big).
+  \label{eq:encodage-positionnel}
+\end{equation}
+Dans l'article original, cet encodage utilise $L=10$ fréquences pour la position spatiale et $L=4$ pour la direction de vue. Les variantes modernes telles que \terme{Instant-NGP} et \terme{Nerfacto} remplacent cet encodage sinusoïdal coûteux par des grilles de hachage multirésolution accélérées, réduisant considérablement le temps d'optimisation \citep{mueller2022instantngp,tancik2023nerfstudio}.
+
+Le long d'un rayon optique $\mathbf{r}(t)=\mathbf{o}+t\mathbf{d}$, la couleur finale d'un pixel est estimée par quadrature discrète sur $N$ échantillons :
+\begin{equation}
+  \widehat{C}(\mathbf{r})=\sum_{i=1}^{N} T_i\,\alpha_i\,\mathbf{c}_i,
+  \qquad \alpha_i=1-\exp(-\sigma_i\delta_i),
+  \qquad T_i=\exp\!\left(-\sum_{j=1}^{i-1}\sigma_j\delta_j\right),
+  \label{eq:rendu-volumique}
+\end{equation}
+où $\delta_i = t_{i+1}-t_i$ est l'écart entre deux échantillons consécutifs, $\alpha_i$ l'opacité locale et $T_i$ la transmittance accumulée (probabilité que le rayon atteigne le point $i$ sans occlusion préalable). Comme cette équation est entièrement différentiable, les poids $\Theta$ sont ajustés par rétropropagation de l'erreur quadratique entre $\widehat{C}(\mathbf{r})$ et la couleur réelle des pixels observés.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.92\textwidth]{rendu_volumique.pdf}
+  \caption{Échantillonnage d'un rayon optique et intégration différentiable des couleurs et densités.}
+  \label{fig:rendu-volumique}
+  \source{schéma explicatif construit à partir de l'équation de rendu volumique de NeRF \citep{mildenhall2020}.}
+\end{figure}
+
+\section{Les trois paradigmes étudiés dans le projet}
+L'architecture interne des trois approches illustre le passage progressif d'une spécialisation stricte par scène à une prédiction généralisable par grand modèle (figure~\ref{fig:architectures-3-modeles}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{architectures_3_modeles.pdf}
+  \caption{Comparaison structurelle des chaînes de traitement de NeRF/Nerfacto, pixelNeRF et LRM (TripoSR).}
+  \label{fig:architectures-3-modeles}
+  \source{synthèse comparative établie d'après \citet{mildenhall2020,yu2021pixelnerf,hong2023lrm,tochilkin2024triposr}.}
+\end{figure}
+
+\subsection{NeRF / Nerfacto : optimisation dédiée par scène}
+Le paradigme NeRF repose sur un surapprentissage assumé : le réseau apprend par cœur la géométrie et la photométrie d'une scène unique à partir de dizaines de vues posées. Dans ce projet, l'expérimentation met en œuvre \terme{Nerfacto} (issu du cadre logiciel Nerfstudio), qui associe échantillonnage hiérarchique par réseaux de proposition, encodage par hachage multirésolution et optimisation conjointe des poses sur la scène synthétique Lego de Blender \citep{tancik2023nerfstudio}.
+
+\subsection{pixelNeRF : conditionnement spatial par réseau convolutif}
+Afin d'éviter de réentraîner un réseau pour chaque objet, \terme{pixelNeRF} conditionne le champ de radiance sur les caractéristiques visuelles extraites d'une ou de quelques images d'entrée \citep{yu2021pixelnerf}. Un encodeur convolutif \terme{ResNet-34} \citep{he2016resnet} calcule une pyramide de descripteurs bidimensionnels $W(I)$. Chaque point 3D $X$ échantillonné le long d'un rayon est projeté sur le plan image source via la projection perspective $\pi(X)$, puis le vecteur local $f_X = W(\pi(X))$ est récupéré par interpolation bilinéaire et fourni au perceptron multicouche :
+\begin{equation}
+  \text{pixelNeRF}(X, \mathbf{d}) = \text{MLP}\big(\gamma(X), \mathbf{d}, f_X\big).
+  \label{eq:pixelnerf}
+\end{equation}
+Grâce à un pré-entraînement sur des catégories d'objets (Chaises SRN), le modèle infère une scène sans optimisation par objet, mais exige encore les paramètres de caméra calibrés du jeu SRN dans son évaluateur officiel.
+
+\subsection{LRM (grand modèle de reconstruction) et implémentation via TripoSR}
+Le modèle \terme{LRM} (\terme{Large Reconstruction Model}) représente une rupture d'échelle majeure \citep{hong2023lrm}. Il remplace les réseaux convolutifs locaux par un encodeur \terme{Vision Transformer} pré-entraîné de type \terme{DINO} \citep{caron2021dino} couplé à un décodeur Transformeur à attention croisée qui projette directement l'image 2D vers une représentation compacte en \textbf{triplans orthogonaux} $(XY, XZ, YZ)$. Cette structure permet d'interroger la densité et la couleur beaucoup plus rapidement qu'un perceptron multicouche profond et d'extraire un maillage polygonal par l'algorithme des cubes marchants (\terme{Marching Cubes}) \citep{lorensen1987marching}.
+
+Le code complet du modèle LRM original d'Adobe n'étant pas accessible librement pour une exécution légère, notre projet expérimente ce paradigme à travers l'implémentation libre \terme{TripoSR} (\code{stabilityai/TripoSR}) \citep{tochilkin2024triposr}, issue de la même famille architecturale (Transformeur vers triplans). Dans le carnet d'exécution, TripoSR applique un détourage automatique de l'arrière-plan, un recentrage du premier plan à $85\,\%$, une synthèse de 30 vues orbitales à 30 images par seconde et une extraction de maillage à résolution $256^3$.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparaison mathématique et conceptuelle des trois paradigmes étudiés.}
+\label{tab:comparaison-mathematique}
+\begin{tabularx}{\textwidth}{p{30mm}YYY}
+\toprule
+Dimension & NeRF / Nerfacto & pixelNeRF & LRM (via TripoSR) \\
+\midrule
+Formulation de base & $F_\Theta(\mathbf{x},\mathbf{d})\to(\sigma,\mathbf{c})$ & $\text{MLP}(\gamma(\mathbf{x}),\mathbf{d},W(\pi(\mathbf{x})))$ & $E_{\text{ViT}}(I)\to\text{Triplans }(XY,XZ,YZ)$ \\
+Information d'entrée & Multi-vues denses calibrées & Une ou quelques vues posées (SRN) & Une seule image RVB non calibrée \\
+Apprentissage à l'exécution & Descente de gradient par scène & Aucun (inférence conditionnée directe) & Aucun (inférence par propagation avant) \\
+Gestion des zones cachées & Observées sous d'autres angles & Inférées par moyenne statistique de catégorie & Inférées par modèle de fondation à grande échelle \\
+Sortie principale & Champ volumique et rendus 2D & Champ volumique et vidéo orbitale & Triplans, vidéo orbitale et maillage OBJ \\
+Force majeure & Fidélité élevée sur une scène donnée & Généralisation monoculaire par catégorie & Rapidité, absence de pose, export maillage \\
+Limite principale & Coût d'entraînement par scène, artéfacts flottants & Résolution réduite ($128^2$), flou arrière & Dépend du détourage initial, géométrie estimée \\
+\bottomrule
+\end{tabularx}
+\source{synthèse théorique et expérimentale établie à partir de \citet{mildenhall2020,yu2021pixelnerf,hong2023lrm,tochilkin2024triposr}.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Portée vérifiable des démonstrations conservées dans le dépôt.}
+\label{tab:paradigmes}
+\begin{tabularx}{\textwidth}{p{28mm}YYY}
+\toprule
+Critère & Nerfacto (NeRF) & pixelNeRF & LRM / TripoSR \\
+\midrule
+Entrée documentée & Multi-vues synthétiques, poses Blender & Vue SRN Chairs et caméra calibrée & Image d'objet préparée et détourée \\
+Représentation conservée & Champ volumique et point de sauvegarde local & Champ volumique conditionné & Représentation triplane et appel d'export OBJ \\
+Sortie archivée & Évaluation JSON, journal TensorBoard, vidéo 5k & Vidéos de vues synthétisées (1 et 2 vues) & Vidéo orbitale archivée ; trace d'export OBJ \\
+Mesures disponibles & PSNR, SSIM, LPIPS, courbes TensorBoard & Aucune métrique appariée conservée & Aucune métrique appariée conservée \\
+Interprétation rigoureuse & Résultat quantitatif sur Lego (Nerfacto) & Démonstration qualitative SRN & Démonstration LRM via TripoSR \\
+\bottomrule
+\end{tabularx}
+\source{carnets 01--03, fichiers JSON de métriques, journal TensorBoard et inventaire du dépôt.}
+\end{table}
+
+\section{Métriques d'évaluation d'image : définitions et précautions}
+Les métriques d'image mesurent l'écart entre une image synthétisée $\widehat{I}$ et une image de vérité terrain $I$ prise exactement sous le même angle de caméra, avec les mêmes dimensions et le même recadrage. Une séquence vidéo d'orbite sans images de référence appariées ne permet pas de calculer ces scores.
+
+\subsection{PSNR (Rapport signal sur bruit de crête)}
+Le PSNR dérive de l'erreur quadratique moyenne (MSE) calculée pixel par pixel sur les $N$ composantes de l'image :
+\begin{equation}
+  \mathrm{MSE}(I,\widehat{I})=\frac{1}{N}\sum_{p=1}^{N}(I_p-\widehat{I}_p)^2,
+  \qquad
+  \mathrm{PSNR}=10\log_{10}\!\left(\frac{\mathrm{MAX}^{2}}{\mathrm{MSE}}\right).
+  \label{eq:psnr}
+\end{equation}
+Pour des intensités normalisées dans $[0,1]$, $\mathrm{MAX}=1$. Exprimé en décibels (dB), un PSNR plus élevé traduit une erreur pixel moyenne plus faible. Toutefois, cette mesure reste très sensible aux moindres décalages géométriques ou aux variations de fond.
+
+\subsection{SSIM (Indice de similarité structurelle)}
+L'indice SSIM évalue la cohérence perceptuelle locale en comparant la luminance, le contraste et la structure \citep{wang2004ssim} :
+\begin{equation}
+  \mathrm{SSIM}(x,y)=
+  \frac{(2\mu_x\mu_y+C_1)(2\sigma_{xy}+C_2)}
+  {(\mu_x^2+\mu_y^2+C_1)(\sigma_x^2+\sigma_y^2+C_2)}.
+  \label{eq:ssim}
+\end{equation}
+Compris usuellement entre $0$ et $1$, un score proche de $1$ indique une excellente conservation des contours et des textures locales.
+
+\subsection{LPIPS (Similarité perceptuelle par réseau profond)}
+La métrique LPIPS compare les représentations internes extraites à plusieurs profondeurs d'un réseau de vision pré-entraîné (par exemple AlexNet) entre l'image générée et la référence \citep{zhang2018lpips}. Une distance LPIPS plus faible (proche de $0$) indique une meilleure ressemblance visuelle perçue par l'œil humain. Elle ne mesure cependant pas directement l'exactitude métrique d'un maillage 3D.
+
+\begin{table}[htbp]
+\centering
+\caption{Synthèse des propriétés des trois métriques d'image implémentées.}
+\label{tab:metrics-sens}
+\begin{tabularx}{\textwidth}{p{20mm}p{42mm}p{31mm}Y}
+\toprule
+Mesure & Quantité évaluée & Sens de lecture & Précaution d'interprétation \\
+\midrule
+PSNR & Erreur quadratique pixel (dB) & Plus haut est préférable & Pénalise fortement les décalages fins et les fonds unis \\
+SSIM & Luminance, contraste, structure & Plus proche de 1 est préférable & Exige des dimensions et un recadrage identiques \\
+LPIPS & Distance de caractéristiques profondes & Plus bas est préférable & Dépend du réseau de référence et ne mesure pas la surface 3D \\
+\bottomrule
+\end{tabularx}
+\source{définitions d'après \citet{wang2004ssim,zhang2018lpips} et implémentation dans \code{src/common/metrics.py}.}
+\end{table}
+
+\section*{Conclusion}
+Ce chapitre a établi le cadre scientifique de notre étude en montrant comment les modèles ont évolué d'une optimisation par scène (NeRF) vers un conditionnement convolutif monoculaire (pixelNeRF), puis vers les grands modèles de reconstruction basés sur les Transformeurs et les triplans (LRM / TripoSR). Il a également précisé les conditions mathématiques d'usage du PSNR, du SSIM et du LPIPS. Le chapitre suivant décrit la méthodologie expérimentale adoptée, la hiérarchie des preuves retenue ainsi que les protocoles et hyperparamètres exacts mis en œuvre pour chacune des trois branches.

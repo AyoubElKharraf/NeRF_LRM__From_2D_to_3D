@@ -26,9 +26,9 @@ python web_app/models_inference/run_pixelnerf_inference.py \
 
 Le dossier de données doit contenir `chairs_test/`. Le MP4 de l'évaluateur officiel est copié vers `outputs/pixelnerf_renders/output.mp4`; `run_metadata.json` consigne les paramètres. pixelNeRF produit un champ volumique et une vidéo, pas un maillage OBJ. L'OBJ fourni dans `web_app/results/pixelnerf/` est schématique et réservé à l'illustration de l'interface.
 
-## 3. TripoSR (inférence image vers 3D)
+## 3. LRM — implémenté via TripoSR (inférence image vers 3D)
 
-Le notebook [`notebooks/03_lrm_triposr_inference.ipynb`](../notebooks/03_lrm_triposr_inference.ipynb) contient une cellule d'inférence TripoSR exécutée et exportant un MP4 et un OBJ. TripoSR est présenté comme un modèle distinct de LRM, même si les deux appartiennent à la famille des méthodes image-vers-3D à représentation triplane.
+Le notebook [`notebooks/03_lrm_triposr_inference.ipynb`](../notebooks/03_lrm_triposr_inference.ipynb) met en œuvre le 3ᵉ volet consacré au paradigme **LRM (Hong et al., 2023)** en exécutant **TripoSR** (modèle open-source de la même famille à représentation Triplane), avec export d'un MP4 et d'un OBJ.
 
 1. Cloner le dépôt amont [VAST-AI-Research/TripoSR](https://github.com/VAST-AI-Research/TripoSR), installer ses dépendances dans un environnement isolé et vérifier l'accès au modèle `stabilityai/TripoSR` sur Hugging Face.
 2. Lancer le script (le chemin amont par défaut est `repos_reference/TripoSR`) :

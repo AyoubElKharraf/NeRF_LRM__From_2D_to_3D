@@ -1,0 +1,163 @@
+\chapter{Réalisation, résultats et discussion}
+
+\section*{Introduction}
+Ce quatrième et dernier chapitre rend compte des résultats quantitatifs et visuels effectivement obtenus lors de nos expérimentations. Il examine d'abord les courbes de convergence, les métriques d'évaluation et le suivi matériel issus du journal TensorBoard de Nerfacto sur la scène Lego, présente ensuite les rendus qualitatifs produits par pixelNeRF et LRM (TripoSR), puis propose une synthèse comparative des compromis et une analyse critique de la validité des observations.
+
+\section{Environnement matériel et livrables vérifiés}
+Les trois expérimentations principales ont été réalisées dans des carnets d'exécution distincts sur processeur graphique NVIDIA Tesla T4 (14,56 Go de VRAM rapportés dans les sorties des carnets Nerfacto et pixelNeRF). Comme les piles logicielles des trois méthodes imposent des dépendances incompatibles, les environnements demeurent séparés et reproductibles individuellement selon le guide d'exécution.
+
+Pour la branche Nerfacto, le dépôt local conserve le point de sauvegarde complet à 30 000 itérations (\code{step-000029999.ckpt}, environ 243 Mo), le fichier de configuration exact (\code{config.yml}), le rapport JSON d'évaluation (\code{metrics\_30000.json}) ainsi que le journal TensorBoard complet d'environ 175,5 Mo (\code{events.out.tfevents}). Contrairement à une version antérieure du rapport qui ne disposait pas de ces séries extraites, nous avons extrait et vérifié l'intégralité des courbes scalaires et des images d'évaluation périodiques issues de ce journal afin d'étayer l'analyse quantitative.
+
+\section{Analyse quantitative de Nerfacto sur la scène Lego}
+
+\subsection{Courbes de convergence et écart apprentissage/évaluation}
+L'extraction des $3\,000$ points de mesure enregistrés entre l'itération $0$ et l'itération $29\,990$ met en évidence la dynamique d'optimisation de Nerfacto (figure~\ref{fig:courbes-convergence}). La perte totale d'entraînement décroît très rapidement dès les $2\,000$ premières itérations (passant de $0{,}1899$ à moins de $0{,}005$), puis se stabilise progressivement jusqu'à $0{,}0013$ (avec une perte photométrique RVB descendant à $0{,}0005$).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{courbes_convergence_nerfacto.pdf}
+  \caption{Courbes réelles de convergence des pertes et comparaison du PSNR en apprentissage contre évaluation.}
+  \label{fig:courbes-convergence}
+  \source{données extraites du journal TensorBoard local (\code{events.out.tfevents}, 30 000 itérations).}
+\end{figure}
+
+La comparaison entre le PSNR calculé sur les lots de rayons d'entraînement et le PSNR mesuré périodiquement sur les vues de test (toutes les $500$ itérations) révèle un enseignement fondamental :
+\begin{itemize}
+  \item En \textbf{apprentissage}, le PSNR progresse continûment de $7{,}22$ dB jusqu'à $32{,}71$ dB, confirmant la capacité de la grille de hachage multirésolution à mémoriser finement les vues observées.
+  \item En \textbf{évaluation}, le PSNR oscille autour de $18$ à $23$ dB selon l'angle testé (avec une moyenne finale de $17{,}7616$ dB sur l'ensemble complet de test à 30 000 itérations). Cet écart illustre la spécialisation sur les caméras d'entraînement et la sensibilité de quelques vues tests aux artéfacts de densité flottante dans l'espace vide.
+\end{itemize}
+
+\subsection{Évolution conjointe des métriques et suivi matériel}
+La figure~\ref{fig:courbes-metriques-eval} retrace l'évolution des trois métriques d'image sur les $59$ jalons d'évaluation enregistrés (toutes les $500$ itérations, de $500$ à $29\,500$). On observe une amélioration nette durant la phase initiale jusqu'à $5\,000$ itérations : le SSIM passe de $0{,}7550$ à $0{,}8697$ tandis que la distance perceptuelle LPIPS chute fortement de $0{,}3471$ à $0{,}0925$, atteignant même $0{,}0597$ à $15\,000$ itérations. Les pics ponctuels sur certaines vues isolées (par exemple à l'itération $27\,000$) confirment que des angles extrêmes restent plus vulnérables aux occlusions partielles ou aux artéfacts flottants.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{courbes_metriques_eval_nerfacto.pdf}
+  \caption{Évolution conjointe des scores PSNR, SSIM et LPIPS sur les vues périodiques d'évaluation (itérations 500 à 29 500).}
+  \label{fig:courbes-metriques-eval}
+  \source{journal TensorBoard local et seuils finaux issus de \code{metrics\_30000.json}.}
+\end{figure}
+
+Le suivi matériel (figure~\ref{fig:ressources-gpu}) montre que l'occupation mémoire du GPU Tesla T4 se stabilise à environ $11{,}54$ Go après la phase d'initialisation (avec un maximum mesuré de $11\,911{,}1$ Mo, soit $11{,}63$ Go). Le débit de traitement reste constant autour de $14\,100$ rayons par seconde en apprentissage et $28\,950$ rayons par seconde en évaluation, pour une durée totale mesurée de $12\,955{,}5$ secondes ($\approx 3\text{ h }36\text{ min}$) sur l'ensemble des 30 000 itérations, tandis que le taux d'apprentissage des champs suit sa décroissance cosinus programmée de $0{,}01$ à $0{,}005$ à mi-parcours.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{ressources_gpu_nerfacto.pdf}
+  \caption{Suivi de la mémoire GPU (VRAM), du débit de rayons et du taux d'apprentissage sur Tesla T4.}
+  \label{fig:ressources-gpu}
+  \source{séries temporelles extraites du journal TensorBoard local.}
+\end{figure}
+
+\subsection{Synthèse des jalons et évaluation finale}
+Le tableau~\ref{tab:jalons-tensorboard} regroupe les mesures exactes aux cinq jalons représentatifs de l'optimisation, et le tableau~\ref{tab:resultats-nerfacto} synthétise l'évaluation finale officielle issue du fichier JSON (\code{metrics\_30000.json}), illustrée par la figure~\ref{fig:metriques-nerfacto}.
+
+\begin{table}[htbp]
+\centering
+\caption{Jalons quantitatifs extraits du journal TensorBoard de Nerfacto sur Lego.}
+\label{tab:jalons-tensorboard}
+\begin{tabularx}{\textwidth}{p{18mm}CCCCCCC}
+\toprule
+Itération & Perte totale & Perte RVB & PSNR apprent. & PSNR éval. & SSIM éval. & LPIPS éval. & VRAM (Mo) \\
+\midrule
+$500$ & $0{,}0069$ & $0{,}0058$ & $22{,}34$ dB & $12{,}03$ dB & $0{,}7550$ & $0{,}3471$ & $2\,819$ \\
+$5\,000$ & $0{,}0055$ & $0{,}0011$ & $29{,}55$ dB & $23{,}11$ dB & $0{,}8697$ & $0{,}0925$ & $11\,813$ \\
+$15\,000$ & $0{,}0018$ & $0{,}0008$ & $31{,}05$ dB & $21{,}02$ dB & $0{,}8648$ & $0{,}0597$ & $11\,813$ \\
+$25\,000$ & $0{,}0014$ & $0{,}0006$ & $32{,}24$ dB & $22{,}38$ dB & $0{,}8073$ & $0{,}0715$ & $11\,813$ \\
+$29\,500$ & $0{,}0012$ & $0{,}0005$ & $32{,}71$ dB & $19{,}07$ dB & $0{,}8130$ & $0{,}0873$ & $11\,911$ \\
+\bottomrule
+\end{tabularx}
+\source{valeurs exactes extraites du journal TensorBoard (\code{events.out.tfevents}). Les colonnes d'évaluation correspondent à l'image test périodique de chaque jalon.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Résultats numériques finaux de l'évaluation Nerfacto complète (\code{metrics\_30000.json}).}
+\label{tab:resultats-nerfacto}
+\begin{tabularx}{.94\textwidth}{p{36mm}p{38mm}p{38mm}Y}
+\toprule
+Mesure & Moyenne & Écart-type reporté & Interprétation \\
+\midrule
+PSNR & $17{,}7616$ dB & $3{,}1408$ dB & Plus haut est préférable \\
+SSIM & $0{,}7696$ & $0{,}0491$ & Plus proche de 1 est préférable \\
+LPIPS & $0{,}1299$ & $0{,}0960$ & Plus bas est préférable \\
+Rayons par seconde & $29\,016{,}37$ & $163{,}62$ & Débit d'évaluation mesuré \\
+\bottomrule
+\end{tabularx}
+\source{\code{outputs/benchmark\_results/metrics\_30000.json} (à titre de repère interne, l'évaluation globale intermédiaire à $25\,000$ itérations donnait PSNR $18{,}83$ dB, SSIM $0{,}7875$ et LPIPS $0{,}1095$).}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.96\textwidth]{metriques_nerfacto.pdf}
+  \caption{Synthèse des trois métriques finales Nerfacto enregistrées sur le jeu Lego.}
+  \label{fig:metriques-nerfacto}
+  \source{généré à partir de \code{metrics\_30000.json}. Les barres d'erreur représentent les écarts-types consignés.}
+\end{figure}
+
+\section{Résultats qualitatifs et provenance des rendus}
+
+\subsection{Progression visuelle et explication des artéfacts Nerfacto}
+L'extraction des images d'évaluation enregistrées par TensorBoard permet d'observer visuellement la reconstruction progressive du tractopelle Lego et de sa carte de profondeur (figure~\ref{fig:progression-nerfacto}). À l'itération $500$, la géométrie reste brumeuse. Dès $5\,000$ itérations, les tenons Lego et la silhouette mécanique deviennent nets. Aux itérations $15\,000$ et $29\,500$, les textures fines sont très fidèles, mais les cartes de profondeur révèlent quelques masses sombres parasites en périphérie (\terme{artéfacts flottants} dans l'espace libre). Ce phénomène explique directement pourquoi le PSNR moyen sur l'ensemble des vues de test reste modéré ($17{,}76$ dB avec un écart-type de $3{,}14$ dB) malgré une grande netteté perçue (LPIPS de $0{,}1299$).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{progression_rendus_nerfacto.pdf}
+  \caption{Progression qualitative des prédictions RVB et des cartes de profondeur estimées par Nerfacto (500 à 29 500 itérations).}
+  \label{fig:progression-nerfacto}
+  \source{images d'évaluation extraites directement du journal TensorBoard local.}
+\end{figure}
+
+\subsection{Rendus archivés des trois approches}
+La figure~\ref{fig:rendus-qualitatifs} rassemble un extrait de chacune des trois vidéos archivées dans le dépôt : l'aperçu intermédiaire Nerfacto à $5\,000$ itérations, le rendu orbital monoculaire de pixelNeRF sur une chaise SRN, et la vue orbitale issue du volet LRM (implémenté via TripoSR).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{rendus_qualitatifs.pdf}
+  \caption{Exemples visuels archivés pour les trois branches. Ces rendus portent sur des objets et des protocoles distincts.}
+  \label{fig:rendus-qualitatifs}
+  \source{images extraites de \code{results\_renders/lego\_5000\_spiral\_hd.mp4}, \code{pixelnerf\_chair\_1view.mp4} et \code{lrm\_triposr\_render.mp4}.}
+\end{figure}
+
+Pour pixelNeRF, la figure~\ref{fig:pixelnerf-paire} rapproche la vue source calibrée (\code{v064}) et une vue synthétisée de la séquence orbitale. La silhouette et la structure générale de la chaise sont restituées sans réentraînement sur l'objet, mais les faces arrière non observées présentent un lissage caractéristique lié au modèle statistique appris sur la catégorie Chaises. Concernant le volet LRM (TripoSR), la vidéo orbitale montre une géométrie cohérente sur $360^\circ$ obtenue à partir d'une seule image détourée ; l'export du maillage OBJ a bien été appelé dans le carnet d'exécution, mais le fichier produit n'a pas été archivé dans le dépôt local.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.84\textwidth]{pixelnerf_entree_sortie.pdf}
+  \caption{Illustration du flux monoculaire pixelNeRF : vue source SRN (à gauche) et extrait orbital synthétisé (à droite).}
+  \label{fig:pixelnerf-paire}
+  \source{image source et séquence archivées dans \code{results\_renders/}. Ce rapprochement illustratif ne constitue pas une paire d'évaluation.}
+\end{figure}
+
+\section{Comparaison raisonnée et compromis techniques}
+Le tableau~\ref{tab:synthese-comparative} synthétise les comportements, forces et limites établis par les preuves effectivement disponibles dans le dépôt, sans introduire de classement artificiel.
+
+\begin{table}[htbp]
+\centering
+\caption{Synthèse comparative raisonnée des preuves et compromis des trois approches.}
+\label{tab:synthese-comparative}
+\begin{tabularx}{\textwidth}{p{28mm}YYY}
+\toprule
+Dimension & Nerfacto (NeRF) & pixelNeRF & LRM (via TripoSR) \\
+\midrule
+Tâche démontrée & Reconstruction d'une scène Lego multi-vues & Synthèse orbitale SRN à partir d'une vue & Prédiction 3D monoculaire (famille LRM) \\
+Preuves conservées & JSON, courbes TensorBoard, vidéo 5k & Vidéos 1 et 2 vues, vue d'entrée SRN & Vidéo orbitale ; trace d'export OBJ \\
+Atout constaté & Grande finesse des détails sur les vues apprises & Généralisation sans réentraînement sur catégorie connue & Une seule image brute, sortie orientée maillage \\
+Limites observées & Durée élevée ($\approx 3\text{ h }36$ sur T4), artéfacts flottants & Résolution $128^2$, pose requise, flou arrière & Dépendance au détourage ; pas de maillage local archivé \\
+État des métriques & Complètes sur Lego (PSNR, SSIM, LPIPS) & Aucune métrique appariée conservée & Aucune métrique appariée conservée \\
+\bottomrule
+\end{tabularx}
+\source{analyse croisée des journaux, carnets d'exécution et artefacts du dépôt.}
+\end{table}
+
+\section{Galerie web, calculateur commun et validité des conclusions}
+La galerie statique \code{web\_app/index.html} diffuse les vidéos pré-calculées et expose les explications des métriques en trois onglets. Les deux fichiers OBJ présents dans \code{web\_app/results/} ($14$ sommets / $11$ faces et $12$ sommets / $7$ faces) sont explicitement signalés comme des maillages schématiques d'illustration. De son côté, le calculateur \code{src/common/metrics.py} est prêt pour calculer PSNR, SSIM et LPIPS dès que des dossiers d'images de référence et de prédiction alignées seront préparés.
+
+Enfin, trois menaces à la validité doivent être gardées à l'esprit :
+\begin{enumerate}
+  \item \textbf{Validité de mesure :} les métriques 2D (PSNR, SSIM, LPIPS) évaluent des rendus d'images alignées, mais ne mesurent ni l'étanchéité ni l'erreur métrique d'un maillage 3D.
+  \item \textbf{Validité de comparaison :} les jeux de données, caméras, résolutions et natures de sortie diffèrent entre les trois branches ; un classement direct serait méthodologiquement biaisé.
+  \item \textbf{Reproductibilité :} les poids pré-entraînés, les jeux de test SRN et le point de sauvegarde Nerfacto restent externes ou exclus de Git en raison de leur taille.
+\end{enumerate}
+
+\section*{Conclusion}
+Ce chapitre a mis en évidence les résultats concrets du projet : une convergence solide de Nerfacto confirmée par l'ensemble des courbes TensorBoard et nuancée par la présence d'artéfacts flottants sur certaines vues tests, ainsi que des démonstrations qualitatives complémentaires illustrant le lissage des faces cachées de pixelNeRF et la reconstruction monoculaire orientée maillage de LRM (TripoSR). La conclusion générale qui suit dresse le bilan global du travail au regard de la problématique initiale et trace les perspectives de recherche et d'ingénierie pour prolonger cette étude.

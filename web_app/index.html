@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>De la 2D à la 3D : NeRF, pixelNeRF & TripoSR | Master M2I</title>
+  <title>De la 2D à la 3D : NeRF, pixelNeRF & LRM | Master M2I</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -58,7 +58,7 @@
             <span class="font-bold text-lg bg-gradient-to-r from-sky-400 via-indigo-300 to-cyan-300 bg-clip-text text-transparent">De la 2D à la 3D</span>
             <span class="px-2 py-0.5 text-xs rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20 font-medium">Master M2I</span>
           </div>
-          <p class="text-xs text-slate-400">Étude : NeRF, pixelNeRF &amp; TripoSR</p>
+          <p class="text-xs text-slate-400">Étude : NeRF, pixelNeRF &amp; LRM (TripoSR)</p>
         </div>
       </div>
 
@@ -107,7 +107,7 @@
             De la 2D à la 3D : L'Évolution des <span class="bg-gradient-to-r from-sky-400 via-indigo-400 to-cyan-400 bg-clip-text text-transparent">Champs de Radiance</span>
           </h1>
           <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
-            Présenter trois approches de reconstruction et de synthèse 3D : optimisation par scène avec <strong class="text-white">Nerfacto</strong>, champ conditionné avec <strong class="text-white">pixelNeRF</strong> et modèle image-vers-3D <strong class="text-white">TripoSR</strong>.
+            Présenter trois approches de reconstruction et de synthèse 3D : optimisation par scène avec <strong class="text-white">NeRF / Nerfacto</strong>, champ conditionné avec <strong class="text-white">pixelNeRF</strong> et modèle fondation <strong class="text-white">LRM (implémenté via TripoSR)</strong>.
           </p>
           <div class="pt-2 flex flex-wrap gap-4 text-sm text-slate-400">
             <div class="flex items-center space-x-2">
@@ -174,18 +174,18 @@
           <div class="group relative rounded-xl border border-slate-800 bg-slate-900/60 p-6 hover:border-cyan-500/50 transition-all hover:shadow-xl hover:shadow-cyan-500/5">
             <div class="flex items-center justify-between mb-4">
               <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">2023 - 2024</span>
-              <span class="text-xs text-slate-400 font-mono">Tochilkin et al. / Stability AI &amp; VAST</span>
+              <span class="text-xs text-slate-400 font-mono">Hong et al. / TripoSR</span>
             </div>
             <h3 class="text-lg font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors flex items-center justify-between">
-              3. TripoSR (distinct de LRM)
+              3. LRM (via TripoSR)
               <i data-lucide="arrow-right" class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity"></i>
             </h3>
             <p class="text-sm text-slate-400 leading-relaxed mb-4">
-              Modèle image-vers-3D TripoSR prédisant une représentation triplane et permettant l'extraction d'un maillage.
+              Paradigme Large Reconstruction Model (Hong et al., 2023) prédisant un Triplane-NeRF via Vision Transformer (DINO), expérimenté avec TripoSR.
             </p>
             <div class="space-y-2 border-t border-slate-800 pt-3 text-xs text-slate-300">
               <div class="flex justify-between"><span class="text-slate-500">Entrée :</span> <span class="text-cyan-300 font-semibold">Une image RGB</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">Temps :</span> <span class="text-emerald-400 font-bold">Non mesure de facon comparable</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Temps :</span> <span class="text-emerald-400 font-bold">Non mesuré de façon comparable</span></div>
               <div class="flex justify-between"><span class="text-slate-500">Rendu :</span> <span class="text-cyan-300 font-semibold">Mesh exportable et vidéo</span></div>
             </div>
           </div>
@@ -206,7 +206,7 @@
                 <th class="py-4 px-6 font-semibold">Critère d'Évaluation</th>
                 <th class="py-4 px-6 font-semibold text-sky-400">1. NeRF (2020)</th>
                 <th class="py-4 px-6 font-semibold text-indigo-400">2. pixelNeRF (2021)</th>
-                <th class="py-4 px-6 font-semibold text-cyan-400">3. TripoSR</th>
+                <th class="py-4 px-6 font-semibold text-cyan-400">3. LRM / TripoSR</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/60 font-mono text-xs">
@@ -226,7 +226,7 @@
                 <td class="py-3.5 px-6 font-sans font-medium text-slate-300">Calibration Caméra (R, t)</td>
                 <td class="py-3.5 px-6 text-rose-400">Poses fournies par le dataset Lego</td>
                 <td class="py-3.5 px-6">Poses relatives d'entraînement</td>
-                <td class="py-3.5 px-6 text-emerald-400 font-semibold">Aucune pose caméra d'entrée</td>
+                <td class="py-3.5 px-6 text-emerald-400 font-semibold">Aucune pose caméra d'entrée (LRM / TripoSR)</td>
               </tr>
               <tr class="hover:bg-slate-800/30">
                 <td class="py-3.5 px-6 font-sans font-medium text-slate-300">Temps de calcul total (T4)</td>
@@ -273,7 +273,7 @@
           2. pixelNeRF (Yu 2021)
         </button>
         <button onclick="switchModelSubTab('lrm')" id="subtab-lrm" class="model-subtab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200">
-          3. TripoSR
+          3. LRM (Hong 2023) / TripoSR
         </button>
       </div>
 
@@ -411,11 +411,11 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           <div class="space-y-4">
             <h3 class="text-2xl font-extrabold text-white flex items-center space-x-2">
-              <span class="text-cyan-400">TripoSR (distinct de LRM) :</span>
-              <span>Modèle image-vers-3D</span>
+              <span class="text-cyan-400">LRM (via TripoSR) :</span>
+              <span>Modèle Fondation Image-vers-3D</span>
             </h3>
             <p class="text-sm text-slate-300 leading-relaxed">
-              TripoSR (Stability AI / VAST) est distinct du modèle LRM de Hong et al. Il prédit une représentation triplane à partir d'une image.
+              Le concept étudié est le <strong>Large Reconstruction Model (LRM, Hong et al., 2023)</strong>, qui prédit directement une représentation Triplane-NeRF via Vision Transformer. Le code officiel d'Adobe n'étant pas entièrement public, l'expérimentation pratique repose sur <strong>TripoSR</strong> (Stability AI / VAST), une implémentation open-source issue de la même famille architecturale.
             </p>
             
             <div class="space-y-3">
@@ -489,12 +489,12 @@
             <p class="mt-3 text-sm text-slate-300">Video de rendu disponible. Pas de scores PSNR, SSIM ou LPIPS communs conserves.</p>
           </article>
           <article class="rounded-xl border border-cyan-500/30 bg-slate-950 p-5">
-            <h3 class="font-bold text-cyan-300">TripoSR</h3>
-            <p class="mt-3 text-sm text-slate-300">Video et mesh exportes par le notebook. Pas de verite terrain appariee ni de score image ou geometrie conserve.</p>
+            <h3 class="font-bold text-cyan-300">LRM (implémenté via TripoSR)</h3>
+            <p class="mt-3 text-sm text-slate-300">Vidéo et mesh exportés par le notebook. Pas de vérité terrain appariée ni de score image ou géométrie conservé.</p>
           </article>
         </div>
         <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-sm text-amber-100">
-          Les scores NeRF de cette experience ne doivent pas etre compares directement aux rendus pixelNeRF ou TripoSR. Pour creer une comparaison, fournir les memes vues cibles et images de reference, puis utiliser src/common/metrics.py.
+          Les scores NeRF de cette expérience ne doivent pas être comparés directement aux rendus pixelNeRF ou LRM / TripoSR. Pour créer une comparaison, fournir les mêmes vues cibles et images de référence, puis utiliser src/common/metrics.py.
         </div>
         <p class="text-xs text-slate-500">PSNR et SSIM comparent des images alignees. LPIPS compare des caracteristiques perceptuelles. Ces metriques ne suffisent pas a evaluer la geometrie d'un objet 3D.</p>
       </div>

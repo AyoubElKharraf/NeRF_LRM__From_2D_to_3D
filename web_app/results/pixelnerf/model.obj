@@ -1,8 +1,8 @@
-# Wavefront OBJ file : Chaise 3D reconstituée par pixelNeRF (Yu et al. 2021)
-# Volume Rendering discretisé (128^3)
-# Projet Master M2I - De la 2D à la 3D
-o Chair_pixelNeRF
-# Sommets face avant (nets)
+# OBJ schematic placeholder for the web gallery.
+# pixelNeRF predicts a radiance field; this geometry is not a model export.
+# This is not a measured reconstruction.
+o Chair_schematic_placeholder
+# Front vertices
 v -0.7 -0.5 -0.7
 v 0.7 -0.5 -0.7
 v 0.7 -0.5 0.7

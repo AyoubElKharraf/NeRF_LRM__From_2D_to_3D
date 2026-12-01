@@ -1,4 +1,4 @@
-# De la 2D à la 3D : Étude Comparative et Évolution des Champs de Radiance Neuronaux (NeRF, pixelNeRF & LRM)
+# De la 2D à la 3D : étude exploratoire de NeRF (Nerfacto), pixelNeRF et LRM (TripoSR)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C.svg)](https://pytorch.org/)
@@ -10,7 +10,7 @@
 > **Binôme :** Membre 1 (NeRF & pixelNeRF) & Membre 2 (LRM / TripoSR)  
 > **Encadrement :** Architecture MLOps & Vision par Ordinateur
 
-> **État des preuves :** les notebooks contiennent les expériences et rendus. Les seuls scores numériques conservés sont ceux de NeRF/Nerfacto sur Lego; aucun benchmark quantitatif commun pixelNeRF/TripoSR n'est disponible. TripoSR est distinct du modèle LRM de Hong et al. La page web est une galerie, pas un serveur d'inférence.
+> **État des preuves :** les notebooks contiennent les expériences et rendus. Les seuls scores numériques conservés sont ceux de NeRF/Nerfacto sur Lego; aucun benchmark quantitatif commun pixelNeRF/LRM n'est disponible. L'axe LRM (Hong et al., 2023) est expérimenté concrètement via le modèle open-source TripoSR (même paradigme Transformer → Triplane). La page web est une galerie, pas un serveur d'inférence.
 
 ---
 
@@ -18,17 +18,17 @@
 
 Le passage d'une ou plusieurs projections 2D (images RGB) à une représentation 3D exploitable constitue un **problème inverse mal posé** (*ill-posed inverse problem*), car l'information de profondeur ($Z$) est projetée et perdue lors de l'acquisition par le capteur photographique.
 
-L'objectif de ce projet est de retracer, d'implémenter et d'évaluer expérimentalement la transition technologique majeure intervenue entre 2020 et 2024 dans le domaine de la **synthèse de nouvelles vues (*Novel View Synthesis - NVS*)** et de la **génération 3D monoculaire** :
+L'objectif est de présenter et d'illustrer trois approches apparues entre 2020 et 2024 dans les domaines de la **synthèse de nouvelles vues (*Novel View Synthesis - NVS*)** et de la **reconstruction 3D à partir d'images**. Les expériences sont séparées et utilisent des données et protocoles différents; le projet ne constitue pas un benchmark contrôlé :
 
 1. **NeRF (Mildenhall et al., ECCV 2020) :** Représentation continue implicite optimisée par descente de gradient sur une scène unique à partir d'un ensemble dense d'images multi-vues calibrées.
 2. **pixelNeRF (Yu et al., CVPR 2021) :** Première rupture vers la généralisation monoculaire via le conditionnement spatialisé d'un champ de radiance par un encodeur convolutif (CNN).
-3. **Modèles image-vers-3D (LRM et TripoSR) :** Modèles à grande échelle qui prédisent une représentation 3D depuis une image. Ce projet exécute TripoSR; il ne s'agit pas de l'implémentation LRM de Hong et al.
+3. **LRM (Hong et al., 2023) — implémenté via TripoSR :** Modèles image-vers-3D à grande échelle basés sur Vision Transformer qui prédisent directement une représentation Triplane-NeRF depuis une seule image. Le code officiel d'Adobe (LRM) n'étant pas entièrement ouvert, ce projet expérimente ce paradigme via **TripoSR**.
 
 ---
 
 ## 2. Pipeline Global du Projet
 
-Le workflow expérimental et comparatif s'articule autour de trois branches d'expérimentation convergeant vers un protocole d'évaluation unifié :
+Le projet suit trois branches expérimentales distinctes. Elles sont mises en perspective dans le rapport, mais ne convergent pas vers un protocole d'évaluation commun :
 
 ```mermaid
 flowchart TD
@@ -143,7 +143,7 @@ PROJET/
    • Sortie : Champ implicite       • Sortie : Champ conditionné        • Sortie : Triplane NeRF + Maillage explicite
 ```
 
-### Matrice Comparatrice
+### Mise en perspective des approches
 
 | Caractéristique | NeRF (Mildenhall et al., 2020) | pixelNeRF (Yu et al., 2021) | LRM (Hong et al., 2023) |
 | :--- | :--- | :--- | :--- |
@@ -165,11 +165,11 @@ PROJET/
   3. Conservation des rendus et des métriques Nerfstudio disponibles.
 * **Feuille de route détaillée :** [`docs/roadmaps/feuille_de_route_membre_1_nerf_pixelnerf.md`](docs/roadmaps/feuille_de_route_membre_1_nerf_pixelnerf.md)
 
-### Membre 2 : TripoSR
+### Membre 2 : LRM (implémenté via TripoSR)
 * **Missions :**
-  1. Démonstration image-vers-3D avec le modèle TripoSR.
+  1. Démonstration du paradigme LRM (Hong et al., 2023) via l'implémentation open-source TripoSR (`stabilityai/TripoSR`).
   2. Prétraitement facultatif et export d'un rendu vidéo et d'un maillage.
-  3. Analyse de la représentation triplane. Le modèle LRM de Hong et al. est étudié comme référence, mais n'est pas exécuté dans ce dépôt.
+  3. Analyse de l'architecture Transformer → Triplane issue du concept LRM.
 * **Feuille de route détaillée :** [`docs/roadmaps/feuille_de_route_membre_2_lrm.md`](docs/roadmaps/feuille_de_route_membre_2_lrm.md)
 
 ### Tâches Communes
@@ -189,6 +189,6 @@ Les instructions reproductibles pour les notebooks, les scripts d'inférence, le
 
 1. **NeRF :** Mildenhall, B., Srinivasan, P. P., Tancik, M., Barron, J. T., Ramamoorthi, R., & Ng, R. (2020). *NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis*. ECCV 2020.
 2. **pixelNeRF :** Yu, A., Ye, V., Tancik, M., & Kanazawa, A. (2021). *pixelNeRF: Neural Radiance Fields from One or Few Images*. CVPR 2021.
-3. **LRM :** Hong, Y., Liang, H., Yang, B., et al. (2023). *LRM: Large Reconstruction Model for Single Image to 3D*. arXiv:2311.04400. (Référence théorique; modèle non exécuté dans ce projet.)
-4. **Instant-NGP :** Müller, T., Evans, A., Schied, C., & Keller, A. (2022). *Instant Neural Graphics Primitives with a Multiresolution Hash Encoding*. ACM Transactions on Graphics (TOG).
-5. **TripoSR :** Tochilkin, D., Pankratz, D., Gao, Z., et al. (2024). *TripoSR: Fast 3D Object Reconstruction from a Single Image*. Stability AI & VAST AI.
+3. **LRM :** Hong, Y., Liang, H., Yang, B., et al. (2023). *LRM: Large Reconstruction Model for Single Image to 3D*. arXiv:2311.04400. (Article de référence fondateur de la branche 3.)
+4. **Instant-NGP :** Müller, T., Evans, A., Schied, C., & Keller A. (2022). *Instant Neural Graphics Primitives with a Multiresolution Hash Encoding*. ACM Transactions on Graphics (TOG).
+5. **TripoSR :** Tochilkin, D., Pankratz, D., Gao, Z., et al. (2024). *TripoSR: Fast 3D Object Reconstruction from a Single Image*. Stability AI & VAST AI. (Implémentation open-source rapide de la famille LRM utilisée dans le notebook.)

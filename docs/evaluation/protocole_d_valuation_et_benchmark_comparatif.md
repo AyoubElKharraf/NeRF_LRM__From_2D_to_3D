@@ -1,6 +1,6 @@
-# Proposition : Protocole d'Évaluation & Structure de Comparaison
+# Proposition future : protocole d'évaluation et de comparaison contrôlée
 
-Pour que votre projet ait une vraie valeur scientifique lors de la rédaction du rapport et de la soutenance, il est essentiel de ne pas se contenter de montrer de belles images. Il faut **comparer objectivement** les trois modèles sur les mêmes bases.
+Ce document décrit un protocole à appliquer si des données de référence et des prédictions appariées sont préparées pour les trois méthodes. À ce jour, le dépôt ne contient pas ces paires et les résultats disponibles ne permettent pas une comparaison quantitative contrôlée. Les propositions ci-dessous sont donc des étapes futures, pas des résultats déjà obtenus.
 
 ## 1. Les Métriques Standards à Calculer
 Dans tous les articles NeRF, pixelNeRF et LRM, trois métriques mathématiques sont utilisées pour comparer l'image générée par le modèle avec la vraie photo de référence :
